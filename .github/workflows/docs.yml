@@ -33,6 +33,25 @@ jobs:
               with:
                   egress-policy: "audit"
 
+            # The Netlify CLI creates a new project on every deploy when NETLIFY_SITE_ID is empty,
+            # so a missing secret fails here instead of deploying somewhere nobody looks.
+            - name: "Check the Netlify secrets"
+              env:
+                  NETLIFY_AUTH_TOKEN: "${{ secrets.NETLIFY_AUTH_TOKEN }}"
+                  NETLIFY_SITE_ID: "${{ secrets.NETLIFY_SITE_ID }}"
+              run: |
+                  set -euo pipefail
+
+                  missing=0
+                  for name in NETLIFY_AUTH_TOKEN NETLIFY_SITE_ID; do
+                      if [ -z "${!name}" ]; then
+                          echo "::error::The ${name} secret is empty or not set."
+                          missing=1
+                      fi
+                  done
+
+                  exit "${missing}"
+
             - name: "Git checkout"
               uses: "actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0" # v7.0.0
               with:
