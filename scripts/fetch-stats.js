@@ -297,15 +297,28 @@ const writeStats = (stats) => {
 
 const main = async () => {
     if (process.argv.includes("--offline")) {
-        writeStats({
+        const empty = {
             weeklyDownloads: {},
             totalDownloads: {},
             monthlyChart: {},
             stars: 0,
             contributors: 0,
             fetchedAt: new Date().toISOString(),
-        });
-        console.log(`Wrote empty stats to ${OUTPUT_PATH}`);
+        };
+
+        // Only create the file: an existing one holds live stats and the chart cache.
+        mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
+
+        try {
+            writeFileSync(OUTPUT_PATH, JSON.stringify(empty, null, 4) + "\n", { flag: "wx" });
+            console.log(`Wrote empty stats to ${OUTPUT_PATH}`);
+        } catch (error) {
+            if (error.code !== "EEXIST") {
+                throw error;
+            }
+
+            console.log(`Kept the existing ${OUTPUT_PATH}`);
+        }
 
         return;
     }
