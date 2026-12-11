@@ -1,0 +1,14 @@
+name: "Dependency review"
+on:
+    pull_request:
+        branches: ["main"]
+permissions: {}
+concurrency:
+    group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+    cancel-in-progress: true
+jobs:
+    dependency-review:
+        permissions:
+            contents: "read"
+            pull-requests: "write"
+        uses: "anolilab/workflows/.github/workflows/dependency-review.yml@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
