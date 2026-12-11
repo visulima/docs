@@ -1,0 +1,19 @@
+# Zizmor static analyzer config.
+# https://docs.zizmor.sh/configuration/
+
+rules:
+    dangerous-triggers:
+        # pull_request_target is required where the workflow needs write access
+        # (labelling, PR comments, deleting caches). None of these workflows checks
+        # out PR-controlled refs, so the fork-takeover pattern that makes
+        # pull_request_target dangerous doesn't apply here.
+        ignore:
+            - "cache-clear.yml"
+            - "pr-size.yml"
+            - "semantic-pull-request.yml"
+
+    excessive-permissions:
+        # The reusable workflow from anolilab/workflows declares the permissions it
+        # needs internally; the caller's permissions: block must grant them.
+        ignore:
+            - "cache-clear.yml"

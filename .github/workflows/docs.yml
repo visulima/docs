@@ -15,11 +15,15 @@ on: # yamllint disable-line rule:truthy
             - "source-preview"
     workflow_dispatch: # yamllint disable-line rule:empty-values
 
-# Keyed on the repository too: visulima/docs and every source repository number their pull
+# Every production deploy (a push to main, a manual run on main, a source-updated dispatch from
+# any repository) shares one group and is queued, not cancelled: the running deploy finishes and
+# only the newest waiting one follows, so deploys land in order and a failed newer run never
+# leaves the site without the older one's publish. A preview is keyed on its repository and
+# cancels its own older run: visulima/docs and every source repository number their pull
 # requests independently, so a bare number would let two unrelated previews cancel each other.
 concurrency:
-    group: "docs-${{ github.event.client_payload.repo || github.repository }}-${{ github.event.client_payload.pr || github.event.pull_request.number || github.ref }}"
-    cancel-in-progress: true
+    group: "${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.action == 'source-updated') && 'docs-production' || format('docs-{0}-{1}', github.event.client_payload.repo || github.repository, github.event.client_payload.pr || github.event.pull_request.number || github.ref) }}"
+    cancel-in-progress: "${{ !(github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.action == 'source-updated') }}"
 
 permissions:
     contents: "read"
@@ -87,7 +91,8 @@ jobs:
               run: "pnpm run build"
 
             - name: "Deploy to production"
-              if: "github.event_name == 'push' || (github.event_name == 'repository_dispatch' && github.event.action == 'source-updated') || github.event_name == 'workflow_dispatch'"
+              # A manual run publishes only from main; on another branch it just builds.
+              if: "github.event_name == 'push' || (github.event_name == 'repository_dispatch' && github.event.action == 'source-updated') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')"
               env:
                   NETLIFY_AUTH_TOKEN: "${{ secrets.NETLIFY_AUTH_TOKEN }}"
                   NETLIFY_SITE_ID: "${{ secrets.NETLIFY_SITE_ID }}"
