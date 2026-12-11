@@ -54,7 +54,7 @@ list of their paths. When two checkouts define the same package, the later one w
 
 Pull requests to a source repository get a docs preview automatically. The source
 repository sends a dispatch here, and the docs for that exact commit are deployed to
-`pr-<number>` on Netlify. The source commit is pinned with `DOCS_REFS`, so the preview shows
+`<repo>-pr-<number>` on Netlify (`vis-pr-12` for pull request 12 of vis). The source commit is pinned with `DOCS_REFS`, so the preview shows
 the commit under review and not the latest `main`.
 
 ## Deploys
@@ -65,8 +65,8 @@ the commit under review and not the latest `main`.
 | --- | --- |
 | Push to `main` | Production deploy |
 | `source-updated` dispatch | Production deploy, with the latest `main` of each source |
-| Pull request to `main` | Preview at `pr-<number>` |
-| `source-preview` dispatch | Preview at `pr-<number>`, built from the source commit |
+| Pull request to `main` | Preview at `docs-pr-<number>` (none for a fork, which gets no secrets) |
+| `source-preview` dispatch | Preview at `<repo>-pr-<number>`, built from the source commit |
 
 Each source repository carries `.github/workflows/docs-dispatch.yml`. A copy lives in
 [`templates/docs-dispatch.yml`](templates/docs-dispatch.yml).

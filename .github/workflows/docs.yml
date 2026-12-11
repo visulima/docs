@@ -15,8 +15,10 @@ on: # yamllint disable-line rule:truthy
             - "source-preview"
     workflow_dispatch: # yamllint disable-line rule:empty-values
 
+# Keyed on the repository too: visulima/docs and every source repository number their pull
+# requests independently, so a bare number would let two unrelated previews cancel each other.
 concurrency:
-    group: "docs-${{ github.event.client_payload.pr || github.event.pull_request.number || github.ref }}"
+    group: "docs-${{ github.event.client_payload.repo || github.repository }}-${{ github.event.client_payload.pr || github.event.pull_request.number || github.ref }}"
     cancel-in-progress: true
 
 permissions:
@@ -34,8 +36,10 @@ jobs:
                   egress-policy: "audit"
 
             # The Netlify CLI creates a new project on every deploy when NETLIFY_SITE_ID is empty,
-            # so a missing secret fails here instead of deploying somewhere nobody looks.
+            # so a missing secret fails here instead of deploying somewhere nobody looks. A fork
+            # pull request gets no secrets and deploys nothing, so it only builds.
             - name: "Check the Netlify secrets"
+              if: "github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository"
               env:
                   NETLIFY_AUTH_TOKEN: "${{ secrets.NETLIFY_AUTH_TOKEN }}"
                   NETLIFY_SITE_ID: "${{ secrets.NETLIFY_SITE_ID }}"
@@ -92,16 +96,27 @@ jobs:
               run: "npx --yes netlify-cli@27.12.1 deploy --no-build --prod --dir dist/client --message \"${GITHUB_SHA}\""
 
             # Non-production deploys get a stable alias per pull request, so the preview URL
-            # stays the same across pushes.
+            # stays the same across pushes. The alias names the repository the pull request
+            # belongs to: every repository's previews share this one Netlify site, and their
+            # pull request numbers overlap.
             - name: "Deploy preview"
-              if: "github.event_name == 'pull_request' || (github.event_name == 'repository_dispatch' && github.event.action == 'source-preview')"
+              if: "(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'repository_dispatch' && github.event.action == 'source-preview')"
               env:
                   NETLIFY_AUTH_TOKEN: "${{ secrets.NETLIFY_AUTH_TOKEN }}"
                   NETLIFY_SITE_ID: "${{ secrets.NETLIFY_SITE_ID }}"
                   PR_NUMBER: "${{ github.event.pull_request.number || github.event.client_payload.pr }}"
+                  PR_REPO: "${{ github.event.client_payload.repo || github.repository }}"
               run: |
                   set -euo pipefail
+
+                  # owner/name -> name, lowercased, anything outside [a-z0-9] as "-": a DNS label.
+                  slug="$(printf '%s' "${PR_REPO##*/}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9' '-')"
+                  if ! [[ "${PR_NUMBER}" =~ ^[0-9]+$ ]]; then
+                      echo "::error::Not a pull request number: ${PR_NUMBER}"
+                      exit 1
+                  fi
+
                   # --no-build: reuse the dist/client from the "Build" step instead of building twice.
-                  npx --yes netlify-cli@27.12.1 deploy --no-build --dir dist/client --alias "pr-${PR_NUMBER}" --message "${GITHUB_SHA}" --json > deploy.json
+                  npx --yes netlify-cli@27.12.1 deploy --no-build --dir dist/client --alias "${slug}-pr-${PR_NUMBER}" --message "${GITHUB_SHA}" --json > deploy.json
                   url=$(node -p "JSON.parse(require('fs').readFileSync('deploy.json', 'utf8')).deploy_url")
                   echo "Preview: ${url}" >> "$GITHUB_STEP_SUMMARY"
