@@ -1,3 +1,11 @@
 {
     extends: ["github>anolilab/renovate-config"],
+    vulnerabilityAlerts: {
+        // Vulnerability PRs skip prConcurrentLimit and the schedule, and default to no
+        // limit of their own, so one advisory sweep used to open dozens of PRs at once.
+        prConcurrentLimit: 5,
+        // Propose the newest release instead of the lowest patched one, so a fix PR is
+        // not followed by another as soon as the next advisory for the same package lands.
+        vulnerabilityFixStrategy: "highest",
+    },
 }
