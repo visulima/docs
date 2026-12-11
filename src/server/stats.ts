@@ -2,12 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 
 import prebuiltStats from "@/data/stats.json";
 
-export interface MonthlyDataPoint {
+interface MonthlyDataPoint {
     downloads: number;
     month: string;
 }
 
-export interface DownloadStats {
+interface DownloadStats {
     contributors: number;
     monthlyChart: Record<string, MonthlyDataPoint[]>;
     stars: number;
@@ -15,14 +15,18 @@ export interface DownloadStats {
     weeklyDownloads: Record<string, number>;
 }
 
+const stats = prebuiltStats as DownloadStats;
+
 export const getStats = createServerFn({
     method: "GET",
-}).handler(async (): Promise<DownloadStats> => {
+}).handler((): DownloadStats => {
     return {
-        contributors: prebuiltStats.contributors,
-        monthlyChart: prebuiltStats.monthlyChart,
-        stars: prebuiltStats.stars,
-        totalDownloads: prebuiltStats.totalDownloads,
-        weeklyDownloads: prebuiltStats.weeklyDownloads,
+        contributors: stats.contributors,
+        monthlyChart: stats.monthlyChart,
+        stars: stats.stars,
+        totalDownloads: stats.totalDownloads,
+        weeklyDownloads: stats.weeklyDownloads,
     };
 });
+
+export type { DownloadStats, MonthlyDataPoint };

@@ -13,8 +13,8 @@ type SharedProperties = {
 
 type InternalLinkProperties = CreateLinkProps & SharedProperties;
 
-type ExternalLinkProperties = AnchorHTMLAttributes<HTMLAnchorElement>
-    & SharedProperties & {
+type ExternalLinkProperties = AnchorHTMLAttributes<HTMLAnchorElement> &
+    SharedProperties & {
         href: string;
     };
 
@@ -31,20 +31,14 @@ const sharedClassName = (mode: "dark" | "light", className?: ClassValue) =>
 const InnerContent: FC<PropsWithChildren<{ icon?: ReactNode }>> = ({ children, icon }) => (
     <div className="relative z-10 flex flex-row gap-4">
         {children}
-        {icon && <div className="grow" />}
+        {icon ? <div className="grow" /> : null}
         {icon}
     </div>
 );
 
-const HighlightLink: FC<PropsWithChildren<ExternalLinkProperties | InternalLinkProperties>> = ({
-    children,
-    className,
-    icon,
-    mode = "light",
-    ...properties
-}) => {
+const HighlightLink: FC<PropsWithChildren<ExternalLinkProperties | InternalLinkProperties>> = (properties) => {
     if ("href" in properties) {
-        const { href, ...rest } = properties as ExternalLinkProperties;
+        const { children, className, href, icon, mode = "light", ...rest } = properties;
 
         return (
             <a {...rest} className={sharedClassName(mode, className)} href={href}>
@@ -53,8 +47,10 @@ const HighlightLink: FC<PropsWithChildren<ExternalLinkProperties | InternalLinkP
         );
     }
 
+    const { children, className, icon, mode = "light", ...rest } = properties;
+
     return (
-        <Link {...(properties as CreateLinkProps)} className={sharedClassName(mode, className)}>
+        <Link {...rest} className={sharedClassName(mode, className)}>
             <InnerContent icon={icon}>{children}</InnerContent>
         </Link>
     );

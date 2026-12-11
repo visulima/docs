@@ -73,7 +73,8 @@ const CopyButton: FC<{ text: string }> = ({ text }) => {
     const [copied, setCopied] = useState(false);
 
     const handleCopy = useCallback(() => {
-        navigator.clipboard.writeText(text);
+        // eslint-disable-next-line no-void, n/no-unsupported-features/node-builtins -- fire-and-forget clipboard write from a browser click handler; the node-builtins rule assumes a Node runtime
+        void navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(setCopied, 2000, false);
     }, [text]);
@@ -98,18 +99,12 @@ const GRID_FRACTIONS = [0.25, 0.5, 0.75];
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const formatMonth = (m: string) => {
-    const [year, month] = m.split("-");
+    const [year, month] = m.split("-", 2);
 
     return `${MONTH_NAMES[Number(month) - 1]} ${year}`;
 };
 
 const MiniChart: FC<{ accentColor: AccentColor; data: MonthlyDataPoint[] }> = memo(({ accentColor, data }) => {
-    if (data.length === 0) {
-        return null;
-    }
-
-    const { color, id } = gradientIds[accentColor];
-
     const { areaPath, firstMonth, lastPoint, linePath } = useMemo(() => {
         const maxDownloads = Math.max(...data.map((d) => d.downloads), 1);
 
@@ -120,8 +115,8 @@ const MiniChart: FC<{ accentColor: AccentColor; data: MonthlyDataPoint[] }> = me
             return { x, y };
         });
 
-        const line = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
-        const area = `${line} L ${CHART_VIEW_WIDTH} ${CHART_VIEW_HEIGHT - CHART_PAD_BOTTOM} L 0 ${CHART_VIEW_HEIGHT - CHART_PAD_BOTTOM} Z`;
+        const line = points.map((p, i) => `${i === 0 ? "M" : "L"} ${String(p.x)} ${String(p.y)}`).join(" ");
+        const area = `${line} L ${String(CHART_VIEW_WIDTH)} ${String(CHART_VIEW_HEIGHT - CHART_PAD_BOTTOM)} L 0 ${String(CHART_VIEW_HEIGHT - CHART_PAD_BOTTOM)} Z`;
 
         return {
             areaPath: area,
@@ -131,10 +126,16 @@ const MiniChart: FC<{ accentColor: AccentColor; data: MonthlyDataPoint[] }> = me
         };
     }, [data]);
 
+    if (data.length === 0) {
+        return null;
+    }
+
+    const { color, id } = gradientIds[accentColor];
+
     return (
         <div className="relative h-full w-full">
             <motion.div animate={{ opacity: 1 }} className="absolute inset-0 h-full w-full" initial={{ opacity: 0 }} transition={{ duration: 1.5 }}>
-                <svg className="h-full w-full" preserveAspectRatio="none" viewBox={`0 0 ${CHART_VIEW_WIDTH} ${CHART_VIEW_HEIGHT}`}>
+                <svg className="h-full w-full" preserveAspectRatio="none" viewBox={`0 0 ${String(CHART_VIEW_WIDTH)} ${String(CHART_VIEW_HEIGHT)}`}>
                     <defs>
                         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
                             <stop offset="0%" stopColor={color} stopOpacity="0.12" />
@@ -151,7 +152,7 @@ const MiniChart: FC<{ accentColor: AccentColor; data: MonthlyDataPoint[] }> = me
                     <path d={areaPath} fill={`url(#${id})`} />
                     <path d={linePath} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />
 
-                    {lastPoint && <circle className="animate-pulse" cx={lastPoint.x} cy={lastPoint.y} fill={color} r="4" />}
+                    <circle className="animate-pulse" cx={lastPoint.x} cy={lastPoint.y} fill={color} r="4" />
                 </svg>
             </motion.div>
             <div className="absolute right-4 bottom-1 left-4 flex justify-between">
@@ -178,7 +179,8 @@ const PackageDetail: FC = () => {
     }, []);
 
     useEffect(() => {
-        fetchStats();
+        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
+        void fetchStats();
     }, [fetchStats]);
 
     const weeklyDownloads = stats?.weeklyDownloads[pkg.slug] ?? 0;
@@ -195,7 +197,7 @@ const PackageDetail: FC = () => {
                     applicationCategory: "DeveloperApplication",
                     author: { "@type": "Organization", name: "Visulima", url: "https://visulima.com" },
                     description: pkg.description,
-                    ...totalDownloads > 0 ? { downloadCount: totalDownloads } : {},
+                    ...(totalDownloads > 0 && { downloadCount: totalDownloads }),
                     license: "https://opensource.org/licenses/MIT",
                     name: pkg.name,
                     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

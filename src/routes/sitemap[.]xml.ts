@@ -16,16 +16,15 @@ const staticRoutes = [
     { changefreq: "yearly", path: "/code-of-conduct", priority: 0.3 },
 ];
 
-function generateSitemap(): string {
-    const urls: string[] = [];
-
-    for (const route of staticRoutes) {
-        urls.push(`  <url>
+const generateSitemap = (): string => {
+    const urls: string[] = Array.from(
+        staticRoutes,
+        (route) => `  <url>
     <loc>${SITE_URL}${route.path}</loc>
     <changefreq>${route.changefreq}</changefreq>
-    <priority>${route.priority}</priority>
-  </url>`);
-    }
+    <priority>${String(route.priority)}</priority>
+  </url>`,
+    );
 
     for (const pkg of packages) {
         urls.push(`  <url>
@@ -47,12 +46,14 @@ function generateSitemap(): string {
   </url>`);
     }
 
+    // eslint-disable-next-line no-secrets/no-secrets -- XML prolog/namespace literal, not a secret
     return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join("\n")}
 </urlset>`;
-}
+};
 
+// eslint-disable-next-line import/prefer-default-export -- TanStack Router file routes must export a named `Route`
 export const Route = createFileRoute("/sitemap.xml")({
     server: {
         handlers: {

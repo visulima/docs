@@ -1,10 +1,24 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import type { HTMLProps, ReactNode, RefObject } from "react";
+import type { HTMLProps, JSX, ReactNode, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+
+interface BeamOptions {
+    className?: string;
+    delay?: number;
+    duration?: number;
+    initialX?: number;
+    initialY?: number;
+    repeatDelay?: number;
+    rotate?: number;
+    translateX?: number;
+    translateY?: number;
+}
+
+const defaultBeamOptions: BeamOptions = {};
 
 const beams = [
     {
@@ -59,56 +73,55 @@ const beams = [
     },
 ];
 
-export const BackgroundBeamsWithCollision = ({ children, className }: { children: ReactNode; className?: string }) => {
-    const containerReference = useRef<HTMLDivElement>(null);
-    const parentReference = useRef<HTMLDivElement>(null);
+const Explosion = ({ ...properties }: HTMLProps<HTMLDivElement>): JSX.Element => {
+    const spans = Array.from({ length: 20 }, (_, index) => {
+        return {
+            // eslint-disable-next-line sonarjs/pseudo-random -- visual particle spread, not security-sensitive
+            directionX: Math.floor(Math.random() * 80 - 40),
+            // eslint-disable-next-line sonarjs/pseudo-random -- visual particle spread, not security-sensitive
+            directionY: Math.floor(Math.random() * -50 - 10),
+            id: index,
+            initialX: 0,
+            initialY: 0,
+        };
+    });
 
     return (
-        <div
-            className={cn(
-                "relative flex h-96 w-full items-center justify-center overflow-hidden bg-linear-to-b from-white to-neutral-100 md:h-[40rem] dark:from-neutral-950 dark:to-neutral-800",
-                // h-screen if you want bigger
-                className,
-            )}
-            ref={parentReference}
-        >
-            {beams.map((beam) => (
-                <CollisionMechanism beamOptions={beam} containerRef={containerReference} key={`${beam.initialX}beam-idx`} parentRef={parentReference} />
-            ))}
-
-            {children}
-            <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 w-full bg-neutral-100"
-                ref={containerReference}
-                style={{
-                    boxShadow:
-                        "0 0 24px rgba(34, 42, 53, 0.06), 0 1px 1px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(34, 42, 53, 0.04), 0 0 4px rgba(34, 42, 53, 0.08), 0 16px 68px rgba(47, 48, 55, 0.05), 0 1px 0 rgba(255, 255, 255, 0.1) inset",
-                }}
+        <div {...properties} className={cn("absolute z-50 h-2 w-2", properties.className)}>
+            <motion.div
+                animate={{ opacity: 1 }}
+                className="absolute -inset-x-10 top-0 m-auto h-2 w-10 rounded-full bg-linear-to-r from-transparent via-indigo-500 to-transparent blur-xs"
+                exit={{ opacity: 0 }}
+                initial={{ opacity: 0 }}
+                transition={{ duration: 1.5, ease: "easeOut" }}
             />
+            {spans.map((span) => (
+                <motion.span
+                    animate={{
+                        opacity: 0,
+                        x: span.directionX,
+                        y: span.directionY,
+                    }}
+                    className="absolute h-1 w-1 rounded-full bg-linear-to-b from-indigo-500 to-purple-500"
+                    initial={{ opacity: 1, x: span.initialX, y: span.initialY }}
+                    key={span.id}
+                    // eslint-disable-next-line sonarjs/pseudo-random -- visual particle spread, not security-sensitive
+                    transition={{ duration: Math.random() * 1.5 + 0.5, ease: "easeOut" }}
+                />
+            ))}
         </div>
     );
 };
 
 const CollisionMechanism = ({
-    beamOptions = {},
+    beamOptions = defaultBeamOptions,
     containerRef,
     parentRef,
-    ref,
 }: {
-    beamOptions?: {
-        className?: string;
-        delay?: number;
-        duration?: number;
-        initialX?: number;
-        initialY?: number;
-        repeatDelay?: number;
-        rotate?: number;
-        translateX?: number;
-        translateY?: number;
-    };
+    beamOptions?: BeamOptions;
     containerRef: RefObject<HTMLDivElement | null>;
     parentRef: RefObject<HTMLDivElement | null>;
-} & { ref?: React.RefObject<HTMLDivElement | null> }) => {
+}): JSX.Element => {
     const beamReference = useRef<HTMLDivElement>(null);
     const [collision, setCollision] = useState<{
         coordinates: { x: number; y: number } | null;
@@ -124,7 +137,7 @@ const CollisionMechanism = ({
         let rafId: number;
 
         const checkCollision = () => {
-            if (beamReference.current && containerRef.current && parentRef.current && !cycleCollisionDetected) {
+            if (!cycleCollisionDetected && beamReference.current && containerRef.current && parentRef.current) {
                 const beamRect = beamReference.current.getBoundingClientRect();
                 const containerRect = containerRef.current.getBoundingClientRect();
                 const parentRect = parentRef.current.getBoundingClientRect();
@@ -154,19 +167,22 @@ const CollisionMechanism = ({
         return () => {
             cancelAnimationFrame(rafId);
         };
-    }, [cycleCollisionDetected, containerRef]);
+    }, [cycleCollisionDetected, containerRef, parentRef]);
 
     useEffect(() => {
-        if (collision.detected && collision.coordinates) {
-            setTimeout(() => {
-                setCollision({ coordinates: null, detected: false });
-                setCycleCollisionDetected(false);
-            }, 2000);
-
-            setTimeout(() => {
-                setBeamKey((previousKey) => previousKey + 1);
-            }, 2000);
+        if (!(collision.detected && collision.coordinates)) {
+            return undefined;
         }
+
+        const resetTimeout = setTimeout(() => {
+            setCollision({ coordinates: null, detected: false });
+            setCycleCollisionDetected(false);
+            setBeamKey((previousKey) => previousKey + 1);
+        }, 2000);
+
+        return () => {
+            clearTimeout(resetTimeout);
+        };
     }, [collision]);
 
     return (
@@ -178,24 +194,29 @@ const CollisionMechanism = ({
                     beamOptions.className,
                 )}
                 initial={{
-                    rotate: beamOptions.rotate || 0,
+                    rotate: beamOptions.rotate ?? 0,
+                    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 value must keep falling back to the default
                     translateX: beamOptions.initialX || "0px",
+                    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 value must keep falling back to the default
                     translateY: beamOptions.initialY || "-200px",
                 }}
                 key={beamKey}
                 ref={beamReference}
                 transition={{
-                    delay: beamOptions.delay || 0,
+                    delay: beamOptions.delay ?? 0,
+                    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 value must keep falling back to the default
                     duration: beamOptions.duration || 8,
                     ease: "linear",
                     repeat: Infinity,
-                    repeatDelay: beamOptions.repeatDelay || 0,
+                    repeatDelay: beamOptions.repeatDelay ?? 0,
                     repeatType: "loop",
                 }}
                 variants={{
                     animate: {
-                        rotate: beamOptions.rotate || 0,
+                        rotate: beamOptions.rotate ?? 0,
+                        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 value must keep falling back to the default
                         translateX: beamOptions.translateX || "0px",
+                        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 value must keep falling back to the default
                         translateY: beamOptions.translateY || "1800px",
                     },
                 }}
@@ -204,10 +225,10 @@ const CollisionMechanism = ({
                 {collision.detected && collision.coordinates && (
                     <Explosion
                         className=""
-                        key={`${collision.coordinates.x}-${collision.coordinates.y}`}
+                        key={`${String(collision.coordinates.x)}-${String(collision.coordinates.y)}`}
                         style={{
-                            left: `${collision.coordinates.x}px`,
-                            top: `${collision.coordinates.y}px`,
+                            left: `${String(collision.coordinates.x)}px`,
+                            top: `${String(collision.coordinates.y)}px`,
                             transform: "translate(-50%, -50%)",
                         }}
                     />
@@ -219,39 +240,35 @@ const CollisionMechanism = ({
 
 CollisionMechanism.displayName = "CollisionMechanism";
 
-const Explosion = ({ ...properties }: HTMLProps<HTMLDivElement>) => {
-    const spans = Array.from({ length: 20 }, (_, index) => {
-        return {
-            directionX: Math.floor(Math.random() * 80 - 40),
-            directionY: Math.floor(Math.random() * -50 - 10),
-            id: index,
-            initialX: 0,
-            initialY: 0,
-        };
-    });
+const BackgroundBeamsWithCollision = ({ children, className }: { children: ReactNode; className?: string }): JSX.Element => {
+    const containerReference = useRef<HTMLDivElement>(null);
+    const parentReference = useRef<HTMLDivElement>(null);
 
     return (
-        <div {...properties} className={cn("absolute z-50 h-2 w-2", properties.className)}>
-            <motion.div
-                animate={{ opacity: 1 }}
-                className="absolute -inset-x-10 top-0 m-auto h-2 w-10 rounded-full bg-linear-to-r from-transparent via-indigo-500 to-transparent blur-xs"
-                exit={{ opacity: 0 }}
-                initial={{ opacity: 0 }}
-                transition={{ duration: 1.5, ease: "easeOut" }}
-            />
-            {spans.map((span) => (
-                <motion.span
-                    animate={{
-                        opacity: 0,
-                        x: span.directionX,
-                        y: span.directionY,
-                    }}
-                    className="absolute h-1 w-1 rounded-full bg-linear-to-b from-indigo-500 to-purple-500"
-                    initial={{ opacity: 1, x: span.initialX, y: span.initialY }}
-                    key={span.id}
-                    transition={{ duration: Math.random() * 1.5 + 0.5, ease: "easeOut" }}
-                />
+        <div
+            className={cn(
+                "relative flex h-96 w-full items-center justify-center overflow-hidden bg-linear-to-b from-white to-neutral-100 md:h-[40rem] dark:from-neutral-950 dark:to-neutral-800",
+                // h-screen if you want bigger
+                className,
+            )}
+            ref={parentReference}
+        >
+            {beams.map((beam) => (
+                <CollisionMechanism beamOptions={beam} containerRef={containerReference} key={`${String(beam.initialX)}beam-idx`} parentRef={parentReference} />
             ))}
+
+            {children}
+            <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 w-full bg-neutral-100"
+                ref={containerReference}
+                style={{
+                    boxShadow:
+                        "0 0 24px rgba(34, 42, 53, 0.06), 0 1px 1px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(34, 42, 53, 0.04), 0 0 4px rgba(34, 42, 53, 0.08), 0 16px 68px rgba(47, 48, 55, 0.05), 0 1px 0 rgba(255, 255, 255, 0.1) inset",
+                }}
+            />
         </div>
     );
 };
+
+// eslint-disable-next-line import/prefer-default-export -- consumers import this component by name
+export { BackgroundBeamsWithCollision };

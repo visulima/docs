@@ -1,3 +1,4 @@
+/* eslint-disable no-secrets/no-secrets -- Figma-exported SVG filter/gradient ids, not secrets */
 import type { FC } from "react";
 
 const OssLight: FC<{ className?: string }> = ({ className }) => (

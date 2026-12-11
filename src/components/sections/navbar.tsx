@@ -26,7 +26,7 @@ import {
     Wrench,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import type { ComponentPropsWithoutRef, ElementRef, MouseEvent as ReactMouseEvent, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ComponentRef, FC, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import visulimaLogoRaw from "@/assets/visulima_logo.svg?raw";
@@ -44,7 +44,25 @@ import { cn } from "@/lib/utils";
 
 import { Button } from "../ui/button";
 
-const menu = [
+interface NavLeaf {
+    description: string;
+    href: string;
+    icon?: ReactNode;
+    title: string;
+}
+
+interface NavGroup {
+    navItems: NavLeaf[];
+    title: string;
+}
+
+interface NavMenu {
+    classes: { root: string };
+    navItems: (NavGroup | NavLeaf)[];
+    navTitle: string;
+}
+
+const menu: NavMenu[] = [
     {
         classes: {
             root: "md:grid-cols-3 [&>li:last-child]:border-b-0 [&>li:last-child]:col-span-full",
@@ -199,11 +217,11 @@ const ListItem = ({
     title,
     ...properties
 }: ComponentPropsWithoutRef<"a"> & { classes?: { link?: ClassValue; root?: string }; icon?: ReactNode } & {
-    ref?: React.RefObject<ElementRef<"a"> | null>;
+    ref?: React.RefObject<ComponentRef<"a"> | null>;
 }) => {
     const content = (
         <>
-            {icon && <div className="flex items-start text-[var(--nav-big-menu-text)]">{icon}</div>}
+            {Boolean(icon) && <div className="flex items-start text-[var(--nav-big-menu-text)]">{icon}</div>}
             <div className="flex flex-col gap-2">
                 <h3 className="text-md leading-none font-medium text-[var(--nav-big-menu-text)]">{title}</h3>
                 <p className={cn(navigationMenuTriggerStyle, "text-[var(--nav-big-menu-text)]/80 font-mono line-clamp-2 text-sm leading-snug")}>{children}</p>
@@ -222,7 +240,7 @@ const ListItem = ({
                     <a
                         className={className}
                         ref={ref}
-                        // eslint-disable-next-line react/jsx-props-no-spreading
+
                         {...properties}
                         rel="noreferrer"
                         target="_blank"
@@ -234,7 +252,7 @@ const ListItem = ({
                         className={className}
                         ref={ref}
                         to={properties.href}
-                        // eslint-disable-next-line react/jsx-props-no-spreading
+
                         {...properties}
                     >
                         {content}
@@ -251,30 +269,28 @@ const Logo = ({ pathname }: { pathname: string }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
-        if (!isOpen) {
-            return;
-        }
-
-        const handleOutsideClick = (e: MouseEvent) => {
-            if (!(e.target as HTMLElement).closest(".logo-context-menu")) {
+        const handleOutsideClick = (event: MouseEvent): void => {
+            if (!(event.target instanceof Element && event.target.closest(".logo-context-menu"))) {
                 setIsOpen(false);
             }
         };
 
-        document.addEventListener("click", handleOutsideClick);
+        if (isOpen) {
+            document.addEventListener("click", handleOutsideClick);
+        }
 
         return () => {
             document.removeEventListener("click", handleOutsideClick);
         };
     }, [isOpen]);
 
-    const handleContextMenu = (e: ReactMouseEvent) => {
-        e.preventDefault();
+    const handleContextMenu = (event: ReactMouseEvent): void => {
+        event.preventDefault();
         setIsOpen(true);
     };
 
-    const itemClass
-        = "block select-none space-y-1 p-3 leading-none no-underline outline-hidden transition-colors hover:white/10 hover:text-accent-foreground focus:white/10 text-sm flex items-center gap-2";
+    const itemClass =
+        "block select-none space-y-1 p-3 leading-none no-underline outline-hidden transition-colors hover:white/10 hover:text-accent-foreground focus:white/10 text-sm flex items-center gap-2";
 
     return (
         <div className="relative">
@@ -292,10 +308,15 @@ const Logo = ({ pathname }: { pathname: string }) => {
                 })}
             >
                 <li>
-                    <span className={itemClass} onClick={() => navigator.clipboard.writeText(visulimaLogoRaw)}>
-                        <VisulimaLogo className="h-4 w-4" title="Visulima" />
-{" "}
-Copy Logo as SVG
+                    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- right-click context menu item; swapping to a button would change its rendered markup */}
+                    <span
+                        className={itemClass}
+                        onClick={() => {
+                            // eslint-disable-next-line no-void, n/no-unsupported-features/node-builtins -- fire-and-forget clipboard write from a browser click handler; the node-builtins rule assumes a Node runtime
+                            void navigator.clipboard.writeText(visulimaLogoRaw);
+                        }}
+                    >
+                        <VisulimaLogo className="h-4 w-4" title="Visulima" /> Copy Logo as SVG
                     </span>
                 </li>
                 <li className="py-2">
@@ -303,16 +324,12 @@ Copy Logo as SVG
                 </li>
                 <li>
                     <Link className={itemClass} target="_blank" to="/brand">
-                        <Signature className="h-4 w-4" />
-{" "}
-Brand Guidelines
+                        <Signature className="h-4 w-4" /> Brand Guidelines
                     </Link>
                 </li>
                 <li>
                     <Link className={itemClass} target="_blank" to="/">
-                        <Home className="h-4 w-4" />
-{" "}
-Home Page
+                        <Home className="h-4 w-4" /> Home Page
                     </Link>
                 </li>
             </ul>
@@ -343,6 +360,7 @@ const ThemeToggle = () => {
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-initialize-state, react-x/set-state-in-effect -- hydration guard: resolvedTheme is only known on the client, so the first render must match the server placeholder
         setMounted(true);
     }, []);
 
@@ -364,24 +382,24 @@ const ThemeToggle = () => {
     );
 };
 
-const Navbar = () => {
+const Navbar: FC = () => {
     const { pathname } = useLocation();
-    const navReference = useRef(null);
+    const navReference = useRef<HTMLDivElement>(null);
     const [scrolled, setScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     useEffect(() => {
-        let ticking = false;
+        let isTicking = false;
 
         const handleScroll = () => {
-            if (ticking) {
+            if (isTicking) {
                 return;
             }
 
-            ticking = true;
+            isTicking = true;
 
             requestAnimationFrame(() => {
-                const sections = document.querySelectorAll("section[data-nav-theme]");
+                const sections = document.querySelectorAll<HTMLElement>("section[data-nav-theme]");
 
                 let currentTheme = "dark"; // default
 
@@ -389,21 +407,22 @@ const Navbar = () => {
                     const rect = section.getBoundingClientRect();
 
                     if (rect.top <= 0 && rect.bottom > 0) {
-                        currentTheme = (section as HTMLElement).dataset.navTheme ?? "dark";
+                        currentTheme = section.dataset.navTheme ?? "dark";
                     }
                 }
 
                 if (navReference.current) {
-                    (navReference.current as HTMLDivElement).dataset.theme = currentTheme;
+                    navReference.current.dataset.theme = currentTheme;
                 }
 
                 setScrolled(window.scrollY > 10);
-                ticking = false;
+                isTicking = false;
             });
         };
 
         window.addEventListener("scroll", handleScroll, { passive: true });
 
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-external-store-subscription -- the rAF-throttled handler also writes the nav theme to the DOM, not just the scrolled state
         handleScroll(); // set on mount
 
         return () => {
@@ -425,20 +444,20 @@ const Navbar = () => {
                                 <ul
                                     className={cn(
                                         "grid w-full md:w-[840px] [&>li]:border-[var(--nav-big-menu-border)] [&>li:not(:last-child)]:border-b [&>li:not(:last-child)]:border-r",
-                                        item?.classes?.root,
+                                        item.classes.root,
                                     )}
                                 >
-                                    {item.navItems.map((item: any, index: number) => {
-                                        if (item.navItems) {
+                                    {item.navItems.map((navItem) => {
+                                        if ("navItems" in navItem) {
                                             return (
-                                                <li key={item.title + index}>
+                                                <li key={navItem.title}>
                                                     <h3 className="text-md leading-none font-medium text-[var(--nav-big-menu-text)] p-3 border-b border-[var(--nav-big-menu-border)] h-10">
-                                                        {item.title}
+                                                        {navItem.title}
                                                     </h3>
                                                     <ul className="flex flex-col gap-0">
-                                                        {item.navItems.map((item: any, index2: number) => (
-                                                            <ListItem href={item.href} icon={item.icon} key={item.title + index + index2} title={item.title}>
-                                                                {item.description}
+                                                        {navItem.navItems.map((leaf) => (
+                                                            <ListItem href={leaf.href} icon={leaf.icon} key={leaf.title} title={leaf.title}>
+                                                                {leaf.description}
                                                             </ListItem>
                                                         ))}
                                                     </ul>
@@ -447,8 +466,8 @@ const Navbar = () => {
                                         }
 
                                         return (
-                                            <ListItem href={item.href} icon={item.icon} key={item.title + index} title={item.title}>
-                                                {item.description}
+                                            <ListItem href={navItem.href} icon={navItem.icon} key={navItem.title} title={navItem.title}>
+                                                {navItem.description}
                                             </ListItem>
                                         );
                                     })}

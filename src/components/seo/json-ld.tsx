@@ -1,7 +1,9 @@
 import type { FC } from "react";
 
+type JsonLdValue = string | number | boolean | null | undefined | JsonLdValue[] | { [key: string]: JsonLdValue };
+
 interface JsonLdProps {
-    data: Record<string, unknown>;
+    data: Record<string, JsonLdValue>;
 }
 
 /**

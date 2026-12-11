@@ -8,27 +8,31 @@ interface AnimatedShinyTextProperties {
     shimmerWidth?: number;
 }
 
-const AnimatedShinyText: FC<AnimatedShinyTextProperties> = ({ children, className, shimmerWidth = 100 }) => (
-    <p
-        className={cn(
-            "mx-auto max-w-md text-neutral-600/70 dark:text-neutral-400/70",
+type CSSVariables = CSSProperties & Record<`--${string}`, string>;
 
-            // Shine effect
-            "animate-shiny-text [background-size:var(--shiny-width)_100%] bg-clip-text [background-position:0_0] bg-no-repeat",
+const AnimatedShinyText: FC<AnimatedShinyTextProperties> = ({ children, className, shimmerWidth = 100 }) => {
+    const style: CSSVariables = {
+        "--shiny-width": `${String(shimmerWidth)}px`,
+    };
 
-            // Shine gradient
-            "bg-linear-to-r from-transparent via-black/80 via-50% to-transparent dark:via-white/80",
+    return (
+        <p
+            className={cn(
+                "mx-auto max-w-md text-neutral-600/70 dark:text-neutral-400/70",
 
-            className,
-        )}
-        style={
-            {
-                "--shiny-width": `${shimmerWidth}px`,
-            } as CSSProperties
-        }
-    >
-        {children}
-    </p>
-);
+                // Shine effect
+                "animate-shiny-text [background-size:var(--shiny-width)_100%] bg-clip-text [background-position:0_0] bg-no-repeat",
+
+                // Shine gradient
+                "bg-linear-to-r from-transparent via-black/80 via-50% to-transparent dark:via-white/80",
+
+                className,
+            )}
+            style={style}
+        >
+            {children}
+        </p>
+    );
+};
 
 export default AnimatedShinyText;

@@ -1,5 +1,5 @@
 import { Tooltip as TooltipPrimitive } from "radix-ui";
-import * as React from "react";
+import type { ComponentPropsWithoutRef, ComponentRef, JSX, RefObject } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ const TooltipContent = ({
     ref,
     sideOffset = 4,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content> & { ref?: React.RefObject<React.ElementRef<typeof TooltipPrimitive.Content> | null> }) => (
+}: ComponentPropsWithoutRef<typeof TooltipPrimitive.Content> & { ref?: RefObject<ComponentRef<typeof TooltipPrimitive.Content> | null> }): JSX.Element => (
     <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
             className={cn(

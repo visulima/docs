@@ -1,28 +1,8 @@
+/* eslint-disable sonarjs/deprecation -- Vidstack MediaPlayer is deprecated upstream in favour of Video.js 10, which is not a drop-in replacement */
 import "@vidstack/react/player/styles/base.css";
 
-import { Controls, Gesture, MediaPlayer, MediaProvider, PlayButton, Poster, Tooltip, useMediaState } from "@vidstack/react";
-import { PauseIcon, PlayIcon } from "@vidstack/react/icons";
+import { Controls, Gesture, MediaPlayer, MediaProvider, Poster } from "@vidstack/react";
 import type { FC } from "react";
-
-const Play = ({ tooltipPlacement }: { tooltipPlacement?: any }) => {
-    const isPaused = useMediaState("paused");
-
-    return (
-        <Tooltip.Root>
-            <Tooltip.Trigger asChild>
-                <PlayButton className="ring-media-focus group relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md outline-hidden ring-inset hover:bg-white/20 data-focus:ring-4">
-                    {isPaused ? <PlayIcon className="h-8 w-8" /> : <PauseIcon className="h-8 w-8" />}
-                </PlayButton>
-            </Tooltip.Trigger>
-            <Tooltip.Content
-                className="parent-data-[open]:hidden animate-out fade-out slide-out-to-bottom-2 data-visible:animate-in data-visible:fade-in data-visible:slide-in-from-bottom-4 z-10 rounded-sm bg-black/90 px-2 py-0.5 text-sm font-medium text-white"
-                placement={tooltipPlacement}
-            >
-                {isPaused ? "Play" : "Pause"}
-            </Tooltip.Content>
-        </Tooltip.Root>
-    );
-};
 
 const Player: FC<{ posterSrc?: string; src: string; title: string }> = ({ posterSrc, src, title }) => (
     <MediaPlayer

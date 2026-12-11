@@ -1,15 +1,15 @@
 import { Popover as PopoverPrimitive } from "radix-ui";
-import * as React from "react";
+import type { ComponentProps, JSX } from "react";
 
 import { cn } from "@/lib/utils";
 
-const Popover = ({ ...properties }: React.ComponentProps<typeof PopoverPrimitive.Root>) => <PopoverPrimitive.Root data-slot="popover" {...properties} />;
+const Popover = ({ ...properties }: ComponentProps<typeof PopoverPrimitive.Root>): JSX.Element => <PopoverPrimitive.Root data-slot="popover" {...properties} />;
 
-const PopoverTrigger = ({ ...properties }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) => (
+const PopoverTrigger = ({ ...properties }: ComponentProps<typeof PopoverPrimitive.Trigger>): JSX.Element => (
     <PopoverPrimitive.Trigger data-slot="popover-trigger" {...properties} />
 );
 
-const PopoverContent = ({ align = "center", className, sideOffset = 4, ...properties }: React.ComponentProps<typeof PopoverPrimitive.Content>) => (
+const PopoverContent = ({ align = "center", className, sideOffset = 4, ...properties }: ComponentProps<typeof PopoverPrimitive.Content>): JSX.Element => (
     <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
             align={align}
@@ -24,7 +24,7 @@ const PopoverContent = ({ align = "center", className, sideOffset = 4, ...proper
     </PopoverPrimitive.Portal>
 );
 
-const PopoverAnchor = ({ ...properties }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) => (
+const PopoverAnchor = ({ ...properties }: ComponentProps<typeof PopoverPrimitive.Anchor>): JSX.Element => (
     <PopoverPrimitive.Anchor data-slot="popover-anchor" {...properties} />
 );
 

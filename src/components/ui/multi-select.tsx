@@ -1,7 +1,8 @@
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 import { CheckIcon, ChevronDown, XCircle, XIcon } from "lucide-react";
-import * as React from "react";
+import type { ButtonHTMLAttributes, ComponentType, JSX, KeyboardEvent, RefObject, TouchEventHandler, WheelEventHandler } from "react";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ const multiSelectVariants = cva("m-1 transition ease-in-out delay-150 hover:-tra
 /**
  * Props for MultiSelect component
  */
-interface MultiSelectProperties extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof multiSelectVariants> {
+interface MultiSelectProperties extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof multiSelectVariants> {
     /**
      * Additional class names to apply custom styles to the multi-select component.
      * Optional, can be used to add custom styles.
@@ -66,7 +67,7 @@ interface MultiSelectProperties extends React.ButtonHTMLAttributes<HTMLButtonEle
      */
     options: {
         /** Optional icon component to display alongside the option. */
-        icon?: React.ComponentType<{ className?: string }>;
+        icon?: ComponentType<{ className?: string }>;
 
         /** The text to display for the option. */
         label: string;
@@ -82,9 +83,11 @@ interface MultiSelectProperties extends React.ButtonHTMLAttributes<HTMLButtonEle
     placeholder?: string;
 }
 
-export const MultiSelect = ({
+const emptyDefaultValue: string[] = [];
+
+const MultiSelect = ({
     className,
-    defaultValue = [],
+    defaultValue = emptyDefaultValue,
     maxCount = 3,
     modalPopover = false,
     onValueChange,
@@ -93,11 +96,11 @@ export const MultiSelect = ({
     ref,
     variant,
     ...properties
-}: MultiSelectProperties & { ref?: React.RefObject<HTMLButtonElement | null> }) => {
-    const [selectedValues, setSelectedValues] = React.useState(defaultValue);
-    const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
+}: MultiSelectProperties & { ref?: RefObject<HTMLButtonElement | null> }): JSX.Element => {
+    const [selectedValues, setSelectedValues] = useState(defaultValue);
+    const [isPopoverOpen, setIsPopoverOpen] = useState(false);
 
-    const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
             setIsPopoverOpen(true);
         } else if (event.key === "Backspace" && !event.currentTarget.value) {
@@ -143,12 +146,12 @@ export const MultiSelect = ({
         }
     };
 
-    const stopWheelEventPropagation: React.WheelEventHandler = (e) => {
-        e.stopPropagation();
+    const stopWheelEventPropagation: WheelEventHandler = (event) => {
+        event.stopPropagation();
     };
 
-    const stopTouchMoveEventPropagation: React.TouchEventHandler = (e) => {
-        e.stopPropagation();
+    const stopTouchMoveEventPropagation: TouchEventHandler = (event) => {
+        event.stopPropagation();
     };
 
     return (
@@ -165,8 +168,7 @@ export const MultiSelect = ({
                     onClick={handleTogglePopover}
                     type="button"
                 >
-                    {selectedValues.length > 0
-                        ? (
+                    {selectedValues.length > 0 ? (
                         <div className="flex justify-between items-center w-full">
                             <div className="flex flex-wrap items-center">
                                 {selectedValues.slice(0, maxCount).map((value) => {
@@ -177,9 +179,10 @@ export const MultiSelect = ({
                                         <Badge className={cn(multiSelectVariants({ variant }))} key={value}>
                                             {IconComponent && <IconComponent className="size-4 mr-2" />}
                                             {option?.label}
+                                            {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus -- remove chip sits inside the trigger button; Backspace in the search input removes selections from the keyboard */}
                                             <span
                                                 className="ml-2 cursor-pointer hover:bg-white"
-                                                onClick={(event) => {
+                                                onClick={() => {
                                                     toggleOption(value);
                                                 }}
                                                 onKeyDown={(event) => {
@@ -205,7 +208,7 @@ export const MultiSelect = ({
                                             multiSelectVariants({ variant }),
                                         )}
                                     >
-                                        {`+ ${selectedValues.length - maxCount} more`}
+                                        {`+ ${String(selectedValues.length - maxCount)} more`}
                                         <XCircle
                                             className="ml-2 size-4 cursor-pointer"
                                             onClick={(event) => {
@@ -228,13 +231,12 @@ export const MultiSelect = ({
                                 <ChevronDown className="h-4 mx-2 cursor-pointer text-muted-foreground" />
                             </div>
                         </div>
-                        )
-                        : (
+                    ) : (
                         <div className="flex items-center justify-between w-full mx-auto">
                             <span className="text-sm text-muted-foreground mx-3">{placeholder}</span>
                             <ChevronDown className="h-4 cursor-pointer text-muted-foreground mx-2" />
                         </div>
-                        )}
+                    )}
                 </Button>
             </PopoverTrigger>
             <PopoverContent
@@ -316,3 +318,6 @@ export const MultiSelect = ({
 };
 
 MultiSelect.displayName = "MultiSelect";
+
+// eslint-disable-next-line import/prefer-default-export -- consumers import this component by name
+export { MultiSelect };

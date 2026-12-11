@@ -46,7 +46,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["API & Web"]!,
         category: "API & Web",
-        description: "A library built to provide support for defining service health for node services. It allows you to register async health checks for your dependencies and the service itself, provides a health endpoint that exposes their status, and health metrics.",
+        description: "Define async health checks for your dependencies and service, and expose their status on a health endpoint.",
         docsPath: "/docs/packages/health-check",
         features: ["Readiness checks","Liveness probes","Custom health indicators","Middleware integration"],
         name: "Health Check",
@@ -66,7 +66,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["API & Web"]!,
         category: "API & Web",
-        description: "Generates swagger doc based on JSDoc.",
+        description: "Generate OpenAPI/Swagger documentation from JSDoc comments, via CLI or webpack plugin.",
         docsPath: "/docs/packages/jsdoc-open-api",
         features: ["JSDoc to OpenAPI","Multiple syntax support","CLI and build tools","Swagger UI generation"],
         name: "JSDoc OpenAPI",
@@ -76,7 +76,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["API & Web"]!,
         category: "API & Web",
-        description: "Simple Pagination for Node.",
+        description: "Simple limit/offset and page-based pagination helper for Node.js APIs.",
         docsPath: "/docs/packages/pagination",
         features: ["Cursor-based pagination","Offset pagination","Page metadata","Framework agnostic"],
         name: "Pagination",
@@ -196,7 +196,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["CLI & Terminal"]!,
         category: "CLI & Terminal",
-        description: "Minimal terminal spinners",
+        description: "Minimal animated terminal spinners for Node.js CLI tools.",
         docsPath: "/docs/packages/spinner",
         features: [],
         name: "Spinner",
@@ -256,7 +256,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["Communication"]!,
         category: "Communication",
-        description: "Mailer-free email address verification and enrichment: syntax, MX/SMTP probing, disposable/free/role detection, catch-all, provider & secure-email-gateway classification, typo suggestions, and a 0–100 quality score.",
+        description: "Email verification and enrichment: syntax, MX/SMTP probing, disposable and role detection, catch-all, and a 0–100 quality score.",
         docsPath: "/docs/packages/email-verifier",
         features: ["Syntax, domain & SMTP checks","Catch-all & mailbox-full detection","Disposable, free & role flags","Typo suggestions & name parsing","0–100 quality score","Mailer-free"],
         name: "Email Verifier",
@@ -286,7 +286,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["Data"]!,
         category: "Data",
-        description: "Content safety filtering with multi-language banned word detection. Supports 19 languages with word-boundary matching, match position reporting, and both browser and server runtime compatibility.",
+        description: "Multi-language banned-word and profanity detection for 19 languages, with word-boundary matching and match positions.",
         docsPath: "/docs/packages/content-safety",
         features: ["19 language support","Unicode-aware detection","Configurable sensitivity","Custom word lists"],
         name: "Content Safety",
@@ -296,7 +296,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["Data"]!,
         category: "Data",
-        description: "Fastest deep clone implementation.",
+        description: "Fast deep clone for plain objects, arrays and nested values.",
         docsPath: "/docs/packages/deep-clone",
         features: ["Circular reference handling","All JS types supported","High performance","Zero dependencies"],
         name: "Deep Clone",
@@ -336,7 +336,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["Data"]!,
         category: "Data",
-        description: "Functions for manipulating strings.",
+        description: "Type-safe string utilities: case conversion, slugify, truncation, alignment and CJK-aware width.",
         docsPath: "/docs/packages/string",
         features: ["Case conversion (camel, snake, kebab, etc.)","Unicode and CJK support","String width calculation","Slugification and similarity"],
         name: "String",
@@ -436,7 +436,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["Dev Tools"]!,
         category: "Dev Tools",
-        description: "A reusable, ESM-only, edge-ready durable workflow engine: code-first workflows with resumable steps, delays and external-event waits, backed by a pluggable store",
+        description: "Edge-ready, ESM-only durable workflow engine with resumable steps, delays, external-event waits and a pluggable store.",
         docsPath: "/docs/packages/workflow",
         features: ["Code-first durable workflows","Resumable steps & replay","Delays & external-event waits","Edge-ready (fetch + Web Crypto)","Pluggable store contract","Standard Schema payloads"],
         name: "Workflow",
@@ -496,7 +496,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["Error Handling"]!,
         category: "Error Handling",
-        description: "Improved vite overlay",
+        description: "Improved Vite error overlay that shows readable, source-mapped errors in the browser for React, Vue and Svelte.",
         docsPath: "/docs/packages/vite-overlay",
         features: ["Vite plugin","Enhanced stack traces","Source map integration","Customizable UI"],
         name: "Vite Overlay",
@@ -526,7 +526,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["File System"]!,
         category: "File System",
-        description: "A comprehensive package management utility that helps you find root directories, monorepos, package managers, and parse package.json, package.yaml, and package.json5 files with advanced features like catalog resolution.",
+        description: "Find monorepo roots and package managers, and parse package.json, package.yaml and package.json5 files, with catalog resolution.",
         docsPath: "/docs/packages/package",
         features: ["Monorepo detection","Package.json parsing","Workspace resolution","Lock file analysis"],
         name: "Package",
@@ -546,7 +546,7 @@ export const packages: PackageInfo[] = [
     {
         accentColor: categoryColors["File System"]!,
         category: "File System",
-        description: "Server-side file-storage abstraction - store files in a web-accessible location via a simplified API. Includes S3, Azure, GCS, local filesystem and 20+ other backends with TUS/multipart/REST upload handlers and the most convenient features of each.",
+        description: "Server-side file storage abstraction with S3, Azure, GCS, local filesystem and 20+ backends, plus TUS, multipart and REST upload handlers.",
         docsPath: "/docs/packages/storage",
         features: ["S3, Azure, GCS backends","Image scaling and rotation","Local filesystem support","Simplified upload API"],
         name: "Storage",

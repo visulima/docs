@@ -1,0 +1,59 @@
+name: "Lint"
+
+on: # yamllint disable-line rule:truthy
+    push:
+        branches:
+            - "main"
+    pull_request:
+        branches:
+            - "main"
+
+concurrency:
+    group: "lint-${{ github.event.pull_request.number || github.ref }}"
+    cancel-in-progress: true
+
+permissions:
+    contents: "read"
+
+jobs:
+    lint:
+        name: "Lint"
+        runs-on: "ubuntu-24.04"
+        timeout-minutes: 15
+        steps:
+            - name: "Harden Runner"
+              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              with:
+                  egress-policy: "audit"
+
+            - name: "Git checkout"
+              uses: "actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0" # v7.0.0
+              with:
+                  persist-credentials: false
+
+            - name: "Setup resources and environment"
+              uses: "anolilab/workflows/step/node@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              with:
+                  node-version: "24.22.1"
+                  install-node-gyp: "true"
+                  cache-prefix: "lint"
+                  skip-playwright: "true"
+                  upgrade-npm-version: false
+                  run-signatures-audit: false
+                  run-npm-audit: false
+
+            # Type-aware linting and tsc import the fumadocs collections (.source) and
+            # src/data/stats.json, which are generated and gitignored.
+            - name: "Generate the content collections and stats"
+              run: |
+                  pnpm exec fumadocs-mdx
+                  node scripts/fetch-stats.js
+
+            - name: "Prettier"
+              run: "pnpm run lint:prettier"
+
+            - name: "ESLint"
+              run: "pnpm run lint:eslint"
+
+            - name: "Types"
+              run: "pnpm run lint:types"

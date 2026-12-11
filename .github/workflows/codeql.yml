@@ -22,5 +22,5 @@ jobs:
             contents: "read"
         uses: "anolilab/workflows/.github/workflows/codeql.yml@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
         with:
-            languages: "[\"javascript-typescript\"]"
-            branches: "[\"main\"]"
+            languages: '["javascript-typescript"]'
+            branches: '["main"]'

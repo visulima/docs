@@ -1,20 +1,20 @@
-import SiAstro from "@icons-pack/react-simple-icons/icons/SiAstro.mjs";
-import SiBun from "@icons-pack/react-simple-icons/icons/SiBun.mjs";
-import SiCloudflare from "@icons-pack/react-simple-icons/icons/SiCloudflare.mjs";
-import SiExpress from "@icons-pack/react-simple-icons/icons/SiExpress.mjs";
-import SiGooglecloud from "@icons-pack/react-simple-icons/icons/SiGooglecloud.mjs";
-import SiNestjs from "@icons-pack/react-simple-icons/icons/SiNestjs.mjs";
-import SiNetlify from "@icons-pack/react-simple-icons/icons/SiNetlify.mjs";
-import SiNextdotjs from "@icons-pack/react-simple-icons/icons/SiNextdotjs.mjs";
-import SiNodedotjs from "@icons-pack/react-simple-icons/icons/SiNodedotjs.mjs";
-import SiReact from "@icons-pack/react-simple-icons/icons/SiReact.mjs";
-import SiRemix from "@icons-pack/react-simple-icons/icons/SiRemix.mjs";
-import SiTypescript from "@icons-pack/react-simple-icons/icons/SiTypescript.mjs";
-import SiVercel from "@icons-pack/react-simple-icons/icons/SiVercel.mjs";
-import SiVite from "@icons-pack/react-simple-icons/icons/SiVite.mjs";
+import SiAstro from "@icons-pack/react-simple-icons/icons/SiAstro";
+import SiBun from "@icons-pack/react-simple-icons/icons/SiBun";
+import SiCloudflare from "@icons-pack/react-simple-icons/icons/SiCloudflare";
+import SiExpress from "@icons-pack/react-simple-icons/icons/SiExpress";
+import SiGooglecloud from "@icons-pack/react-simple-icons/icons/SiGooglecloud";
+import SiNestjs from "@icons-pack/react-simple-icons/icons/SiNestjs";
+import SiNetlify from "@icons-pack/react-simple-icons/icons/SiNetlify";
+import SiNextdotjs from "@icons-pack/react-simple-icons/icons/SiNextdotjs";
+import SiNodedotjs from "@icons-pack/react-simple-icons/icons/SiNodedotjs";
+import SiReact from "@icons-pack/react-simple-icons/icons/SiReact";
+import SiRemix from "@icons-pack/react-simple-icons/icons/SiRemix";
+import SiTypescript from "@icons-pack/react-simple-icons/icons/SiTypescript";
+import SiVercel from "@icons-pack/react-simple-icons/icons/SiVercel";
+import SiVite from "@icons-pack/react-simple-icons/icons/SiVite";
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
-import type { FC } from "react";
+import type { ComponentType, FC, SVGProps } from "react";
 import { useState } from "react";
 
 import TanstackStartLogo from "@/assets/tanstack-start.svg?react";
@@ -42,7 +42,7 @@ const platforms = [
     { icon: SiGooglecloud, label: "Google Cloud" },
 ];
 
-const IconTile: FC<{ icon: any; index: number; label: string }> = ({ icon: Icon, index, label }) => {
+const IconTile: FC<{ icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number }>; index: number; label: string }> = ({ icon: Icon, index, label }) => {
     const [hovered, setHovered] = useState(false);
 
     return (
@@ -83,8 +83,7 @@ const WorksWhereYouWork: FC = () => (
                         <div className="mb-6 flex items-center justify-between">
                             <h3 className="text-lg font-semibold text-gray-900">Frameworks</h3>
                             <span className="border border-gray-200 bg-gray-50 px-3 py-1 font-mono text-xs text-gray-500">
-                                $
-{"{"}
+                                ${"{"}
                                 <span className="text-sky-sapphire">any</span>
                                 {"}"}
                             </span>

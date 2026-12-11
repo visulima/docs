@@ -19,7 +19,7 @@ const GRID_FRACTIONS = [0.25, 0.5, 0.75];
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const formatMonth = (m: string) => {
-    const [year, month] = m.split("-");
+    const [year, month] = m.split("-", 2);
 
     return `${MONTH_NAMES[Number(month) - 1]} ${year}`;
 };
@@ -38,8 +38,8 @@ const DownloadChart: FC<{ data: MonthlyDataPoint[] }> = ({ data }) => {
         return { x, y };
     });
 
-    const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
-    const areaPath = `${linePath} L ${CHART_VIEW_WIDTH} ${CHART_VIEW_HEIGHT - CHART_PAD_BOTTOM} L 0 ${CHART_VIEW_HEIGHT - CHART_PAD_BOTTOM} Z`;
+    const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${String(p.x)} ${String(p.y)}`).join(" ");
+    const areaPath = `${linePath} L ${String(CHART_VIEW_WIDTH)} ${String(CHART_VIEW_HEIGHT - CHART_PAD_BOTTOM)} L 0 ${String(CHART_VIEW_HEIGHT - CHART_PAD_BOTTOM)} Z`;
 
     const firstMonth = data[0]?.month ?? "";
     const lastPoint = points[points.length - 1];
@@ -47,7 +47,7 @@ const DownloadChart: FC<{ data: MonthlyDataPoint[] }> = ({ data }) => {
     return (
         <div className="relative h-full w-full">
             <motion.div animate={{ opacity: 1 }} className="absolute inset-0 h-full w-full" initial={{ opacity: 0 }} transition={{ duration: 1.5 }}>
-                <svg className="h-full w-full" preserveAspectRatio="none" viewBox={`0 0 ${CHART_VIEW_WIDTH} ${CHART_VIEW_HEIGHT}`}>
+                <svg className="h-full w-full" preserveAspectRatio="none" viewBox={`0 0 ${String(CHART_VIEW_WIDTH)} ${String(CHART_VIEW_HEIGHT)}`}>
                     <defs>
                         <linearGradient id="chart-gradient" x1="0" x2="0" y1="0" y2="1">
                             <stop offset="0%" stopColor="hsl(258 80% 55%)" stopOpacity="0.15" />
@@ -65,7 +65,7 @@ const DownloadChart: FC<{ data: MonthlyDataPoint[] }> = ({ data }) => {
 
                     <path d={linePath} fill="none" stroke="hsl(258 80% 55%)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
 
-                    {lastPoint && <circle className="animate-pulse" cx={lastPoint.x} cy={lastPoint.y} fill="hsl(258 80% 55%)" r="4" />}
+                    <circle className="animate-pulse" cx={lastPoint.x} cy={lastPoint.y} fill="hsl(258 80% 55%)" r="4" />
                 </svg>
             </motion.div>
             <div className="absolute right-6 bottom-3 left-6 flex justify-between md:right-10 md:left-10">
@@ -85,8 +85,8 @@ const PackageDropdown: FC<{
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
-            if (ref.current && !ref.current.contains(e.target as Node)) {
+        const handleClickOutside = (event: MouseEvent): void => {
+            if (ref.current && event.target instanceof Node && !ref.current.contains(event.target)) {
                 setOpen(false);
             }
         };
@@ -167,7 +167,8 @@ const useDownloadStats = (): DownloadStats => {
     }, []);
 
     useEffect(() => {
-        fetchStats();
+        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
+        void fetchStats();
     }, [fetchStats]);
 
     return stats;
@@ -184,22 +185,18 @@ const sumValues = (record: Record<string, number>): number => {
 };
 
 const aggregateMonthlyChart = (chart: Record<string, MonthlyDataPoint[]>): MonthlyDataPoint[] => {
-    const byMonth: Record<string, number> = {};
+    const byMonth = new Map<string, number>();
 
     for (const pkgData of Object.values(chart)) {
         for (const point of pkgData) {
-            if (!byMonth[point.month]) {
-                byMonth[point.month] = 0;
-            }
-
-            byMonth[point.month] += point.downloads;
+            byMonth.set(point.month, (byMonth.get(point.month) ?? 0) + point.downloads);
         }
     }
 
-    return Object.keys(byMonth)
-        .toSorted()
-        .map((month) => {
-            return { downloads: byMonth[month], month };
+    return [...byMonth]
+        .toSorted(([a], [b]) => a.localeCompare(b))
+        .map(([month, downloads]) => {
+            return { downloads, month };
         });
 };
 
@@ -207,7 +204,7 @@ const Downloads: FC = () => {
     const stats = useDownloadStats();
     const [selectedPackage, setSelectedPackage] = useState(ALL_PACKAGES);
 
-    const packages = useMemo(() => Object.keys(stats.totalDownloads).toSorted(), [stats.totalDownloads]);
+    const packages = useMemo(() => Object.keys(stats.totalDownloads).toSorted((a, b) => a.localeCompare(b)), [stats.totalDownloads]);
 
     const chartData = useMemo(() => {
         if (selectedPackage === ALL_PACKAGES) {

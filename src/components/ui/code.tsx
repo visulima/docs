@@ -26,11 +26,41 @@ interface CodeComparisonProperties extends CodeProperties {
     minHeight?: number | string;
 }
 
+const useHighlightedCode = (
+    code: string,
+    language: string,
+    mode: "light" | "dark",
+    lightTheme: CodeOptionsSingleTheme["theme"],
+    darkTheme: CodeOptionsSingleTheme["theme"],
+): string => {
+    const [highlighted, setHighlighted] = useState("");
+
+    useEffect(() => {
+        const currentTheme = mode;
+        const selectedTheme = currentTheme === "dark" ? darkTheme : lightTheme;
+
+        const highlightCode = async (): Promise<void> => {
+            const html = await codeToHtml(code, {
+                lang: language,
+                theme: selectedTheme,
+            });
+
+            setHighlighted(html);
+        };
+
+        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
+        void highlightCode();
+    }, [mode, code, language, lightTheme, darkTheme]);
+
+    return highlighted;
+};
+
 const renderCode = (code: string, highlighted: string, className?: ClassValue) => {
     if (highlighted) {
         return (
             <div
                 className={cn("text-md font-mono [&_code]:py-4 [&_code]:pr-4 [&>pre]:h-full [&>pre]:p-4", className)}
+                // eslint-disable-next-line react/no-danger -- renders Shiki-generated highlight HTML for trusted, author-supplied code
                 dangerouslySetInnerHTML={{ __html: highlighted }}
             />
         );
@@ -48,28 +78,10 @@ export const Code: FC<
             wrapper?: ClassValue;
         };
         code: string;
-        filePath?: string;
         language: string;
-        showCopyButton?: boolean;
     }
-> = ({ classes, code, darkTheme = "github-dark", filePath, language, lightTheme = "github-light", mode = "light", showCopyButton = true }) => {
-    const [highlighted, setHighlighted] = useState("");
-
-    useEffect(() => {
-        const currentTheme = mode;
-        const selectedTheme = currentTheme === "dark" ? darkTheme : lightTheme;
-
-        async function highlightCode() {
-            const html = await codeToHtml(code, {
-                lang: language,
-                theme: selectedTheme,
-            });
-
-            setHighlighted(html);
-        }
-
-        highlightCode();
-    }, [mode, code, language, lightTheme, darkTheme]);
+> = ({ classes, code, darkTheme = "github-dark", language, lightTheme = "github-light", mode = "light" }) => {
+    const highlighted = useHighlightedCode(code, language, mode, lightTheme, darkTheme);
 
     return (
         <div className={cn("relative w-full", classes?.root)}>
@@ -95,23 +107,7 @@ export const Code: FC<
 export const CodePreview: FC<
     CodeProperties & { code: string; defaultView?: "code" | "preview"; language: string; preview?: ReactNode; showCopyButton?: boolean }
 > = ({ code, darkTheme = "github-dark", defaultView = "code", language, lightTheme = "github-light", mode = "light", preview, showCopyButton = true }) => {
-    const [highlighted, setHighlighted] = useState("");
-
-    useEffect(() => {
-        const currentTheme = mode;
-        const selectedTheme = currentTheme === "dark" ? darkTheme : lightTheme;
-
-        async function highlightCode() {
-            const html = await codeToHtml(code, {
-                lang: language,
-                theme: selectedTheme,
-            });
-
-            setHighlighted(html);
-        }
-
-        highlightCode();
-    }, [mode, code, language, lightTheme, darkTheme]);
+    const highlighted = useHighlightedCode(code, language, mode, lightTheme, darkTheme);
 
     return (
         <div className="mt-5 w-full">
@@ -119,14 +115,10 @@ export const CodePreview: FC<
                 <div className="flex items-center justify-between gap-3 pb-4">
                     <TabsList>
                         <TabsTrigger value="preview">
-                            <Eye className="mr-2.5 size-4" />
-{" "}
-Preview
+                            <Eye className="mr-2.5 size-4" /> Preview
                         </TabsTrigger>
                         <TabsTrigger value="code">
-                            <Code2 className="mr-2.5 size-4" />
-{" "}
-Code
+                            <Code2 className="mr-2.5 size-4" /> Code
                         </TabsTrigger>
                     </TabsList>
 
@@ -166,7 +158,7 @@ export const CodeComparison: FC<CodeComparisonProperties> = ({
         const currentTheme = mode;
         const selectedTheme = currentTheme === "dark" ? darkTheme : lightTheme;
 
-        async function highlightCode() {
+        const highlightCode = async (): Promise<void> => {
             const before = await codeToHtml(beforeCode, {
                 lang: beforeLanguage,
                 theme: selectedTheme,
@@ -178,9 +170,10 @@ export const CodeComparison: FC<CodeComparisonProperties> = ({
 
             setHighlightedBefore(before);
             setHighlightedAfter(after);
-        }
+        };
 
-        highlightCode();
+        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
+        void highlightCode();
     }, [mode, beforeCode, afterCode, afterLanguage, beforeLanguage, lightTheme, darkTheme]);
 
     return (

@@ -1,11 +1,12 @@
 import { motion } from "motion/react";
+import type { FC } from "react";
 
 import GitHubSvg from "@/assets/github.svg?url";
 import SectionSeparator from "@/components/sections/section-separator";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import OssChip from "@/components/ui/svgs/oss-chips";
 
-const GitHub = () => (
+const GitHub: FC = () => (
     <div className="relative bg-black">
         <SectionSeparator bgColor="bg-black" fillColor="fill-black" position="top" />
         <div className="relative z-10 mx-auto flex flex-col items-center justify-center overflow-hidden py-20 md:px-8">

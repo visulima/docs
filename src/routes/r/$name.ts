@@ -23,6 +23,7 @@ const json = (body: unknown): Response =>
         },
     });
 
+// eslint-disable-next-line import/prefer-default-export -- TanStack Router file routes must export a named `Route`
 export const Route = createFileRoute("/r/$name")({
     server: {
         handlers: {

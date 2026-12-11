@@ -3,10 +3,11 @@ import { resolve } from "node:path";
 
 import { createCompiler } from "@fumadocs/mdx-remote";
 import { executeMdxSync } from "@fumadocs/mdx-remote/client";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { DocsBody } from "fumadocs-ui/page";
+import type { ReactElement } from "react";
 
 import Section from "@/components/sections/section";
 import SectionSeparator from "@/components/sections/section-separator";
@@ -22,7 +23,7 @@ const loader = createServerFn({
     method: "GET",
 }).handler(async () => {
     const filePath = resolve("src/content/code-of-conduct.md");
-    const source = readFileSync(filePath, "utf-8");
+    const source = readFileSync(filePath, "utf8");
 
     const result = await compiler.compile({ source });
 
@@ -31,8 +32,10 @@ const loader = createServerFn({
     };
 });
 
-const RouteComponent = () => {
-    const { compiled } = Route.useLoaderData();
+const routeApi = getRouteApi("/code-of-conduct");
+
+const RouteComponent = (): ReactElement => {
+    const { compiled } = routeApi.useLoaderData();
     const { default: MdxContent } = executeMdxSync(compiled);
 
     return (
@@ -50,6 +53,7 @@ const RouteComponent = () => {
     );
 };
 
+// eslint-disable-next-line import/prefer-default-export -- TanStack Router file routes must export a named `Route`
 export const Route = createFileRoute("/code-of-conduct")({
     component: RouteComponent,
     loader: () => loader(),

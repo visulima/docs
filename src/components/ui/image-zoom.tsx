@@ -9,8 +9,10 @@ import { useCallback, useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
 const ImageZoom: FC<
-    Omit<ImageProps, "className"> & {
+    DistributiveOmit<ImageProps, "className"> & {
         classes?: {
             image?: ClassValue;
             root?: ClassValue;
@@ -28,16 +30,17 @@ const ImageZoom: FC<
     }, []);
 
     useEffect(() => {
-        document.addEventListener("keydown", escFunction, false);
+        document.addEventListener("keydown", escFunction, { capture: false });
 
         return () => {
             document.removeEventListener("keydown", escFunction, false);
         };
-    }, []);
+    }, [escFunction]);
 
     return (
         <>
             <Portal.Root asChild>
+                {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- mouse-only zoom affordance; Escape closes via the document keydown listener */}
                 <div
                     className={clsx(
                         "fixed top-0 right-0 bottom-0 left-0 z-50 h-full w-full bg-white/30 opacity-0 backdrop-blur-xs transition-opacity duration-500 ease-in-out",
@@ -51,6 +54,7 @@ const ImageZoom: FC<
                     }}
                 >
                     <div className={cn("flex h-full items-center justify-center p-20", classes?.zoomWrapper)}>
+                        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- mouse-only zoom affordance; Escape closes via the document keydown listener */}
                         <div
                             className="group relative cursor-pointer rounded-xl bg-gray-300 p-3 shadow-xl"
                             onClick={() => {
@@ -60,11 +64,12 @@ const ImageZoom: FC<
                             <div className="absolute top-1 right-0 left-0 mx-auto hidden w-8 rounded-md p-2 group-hover:block group-hover:bg-white">
                                 <Minimize2 className="h-4 w-4 text-gray-500" />
                             </div>
-                            <Image {...(properties as any)} className={cn("h-full", classes?.zoomImage)} />
+                            <Image {...properties} className={cn("h-full", classes?.zoomImage)} />
                         </div>
                     </div>
                 </div>
             </Portal.Root>
+            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- mouse-only zoom affordance; Escape closes via the document keydown listener */}
             <div
                 className={cn("group relative", classes?.root)}
                 onClick={() => {
@@ -75,7 +80,7 @@ const ImageZoom: FC<
                     <Maximize2 className="h-4 w-4 text-gray-500" />
                 </div>
                 <div className="rounded-xl bg-gray-500 p-3">
-                    <Image {...(properties as any)} className={clsx(classes?.image, "cursor-pointer")} />
+                    <Image {...properties} className={clsx(classes?.image, "cursor-pointer")} />
                 </div>
             </div>
         </>

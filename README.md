@@ -24,11 +24,11 @@
 The docs are not copied here. Each package's documentation lives in the repository that
 owns the package, and this site builds from those sources on every change.
 
-| Source | Provides |
-| --- | --- |
+| Source                                                    | Provides                                                                                    |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [visulima/visulima](https://github.com/visulima/visulima) | Docs for the packages in `packages/*/*/docs`, the tui-kit registry, and the code of conduct |
-| [visulima/vis](https://github.com/visulima/vis) | Docs for `vis`, `vis-mcp`, `task-runner`, `task-runner-client`, `secret-scanner` and `tui` |
-| [visulima/packem](https://github.com/visulima/packem) | Docs for packem, from its `docs/` folder |
+| [visulima/vis](https://github.com/visulima/vis)           | Docs for `vis`, `vis-mcp`, `task-runner`, `task-runner-client`, `secret-scanner` and `tui`  |
+| [visulima/packem](https://github.com/visulima/packem)     | Docs for packem, from its `docs/` folder                                                    |
 
 This repository holds the site itself: the TanStack Start app, the build scripts that
 collect the docs, the routes, and the styling.
@@ -61,32 +61,32 @@ the commit under review and not the latest `main`.
 
 `.github/workflows/docs.yml` builds the site and deploys it with the Netlify CLI:
 
-| Trigger | Result |
-| --- | --- |
-| Push to `main` | Production deploy |
-| `source-updated` dispatch | Production deploy, with the latest `main` of each source |
-| Pull request to `main` | Preview at `docs-pr-<number>` (none for a fork, which gets no secrets) |
-| `source-preview` dispatch | Preview at `<repo>-pr-<number>`, built from the source commit |
+| Trigger                   | Result                                                                 |
+| ------------------------- | ---------------------------------------------------------------------- |
+| Push to `main`            | Production deploy                                                      |
+| `source-updated` dispatch | Production deploy, with the latest `main` of each source               |
+| Pull request to `main`    | Preview at `docs-pr-<number>` (none for a fork, which gets no secrets) |
+| `source-preview` dispatch | Preview at `<repo>-pr-<number>`, built from the source commit          |
 
 Each source repository carries `.github/workflows/docs-dispatch.yml`. A copy lives in
 [`templates/docs-dispatch.yml`](templates/docs-dispatch.yml).
 
 ### Secrets
 
-| Repository | Name | Used for |
-| --- | --- | --- |
-| visulima/docs | `NETLIFY_AUTH_TOKEN` | Deploying with the Netlify CLI |
-| visulima/docs | `NETLIFY_SITE_ID` | The Netlify site to deploy to |
+| Repository                                       | Name                  | Used for                                                    |
+| ------------------------------------------------ | --------------------- | ----------------------------------------------------------- |
+| visulima/docs                                    | `NETLIFY_AUTH_TOKEN`  | Deploying with the Netlify CLI                              |
+| visulima/docs                                    | `NETLIFY_SITE_ID`     | The Netlify site to deploy to                               |
 | visulima/visulima, visulima/vis, visulima/packem | `DOCS_DISPATCH_TOKEN` | A fine-grained token with contents write on this repository |
 
 ## Project layout
 
-| Path | Contents |
-| --- | --- |
-| `src/routes` | TanStack Router routes, including the docs pages |
-| `src/content/docs` | Site-level docs, written in MDX. Package docs are generated here at build time |
-| `scripts/` | `fetch-sources`, `generate-packages`, `copy-package-docs`, `generate-registry`, `copy-install-scripts` |
-| `templates/` | The dispatch workflow that source repositories copy |
+| Path               | Contents                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `src/routes`       | TanStack Router routes, including the docs pages                                                       |
+| `src/content/docs` | Site-level docs, written in MDX. Package docs are generated here at build time                         |
+| `scripts/`         | `fetch-sources`, `generate-packages`, `copy-package-docs`, `generate-registry`, `copy-install-scripts` |
+| `templates/`       | The dispatch workflow that source repositories copy                                                    |
 
 ## Contributing
 

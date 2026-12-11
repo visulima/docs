@@ -1,3 +1,4 @@
+/* eslint-disable css/use-layers -- Tailwind v4 entry: imports, @theme keyframes and the unlayered fumadocs overrides must stay outside @layer to keep their cascade priority over Tailwind/fumadocs layers */
 @import "tailwindcss";
 
 @plugin 'tailwindcss-animate';
@@ -84,6 +85,7 @@
 
     @keyframes gradient {
         to {
+            /* eslint-disable-next-line css/no-invalid-properties -- --bg-size is set inline by the animated-gradient component */
             background-position: var(--bg-size) 0;
         }
     }
@@ -92,10 +94,12 @@
         0%,
         90%,
         100% {
+            /* eslint-disable-next-line css/no-invalid-properties -- --shiny-width is set inline by the shiny-text component */
             background-position: calc(-100% - var(--shiny-width)) 0;
         }
         30%,
         60% {
+            /* eslint-disable-next-line css/no-invalid-properties -- --shiny-width is set inline by the shiny-text component */
             background-position: calc(100% + var(--shiny-width)) 0;
         }
     }
@@ -130,6 +134,7 @@
 
 @layer base {
     :root {
+        /* eslint-disable-next-line css/use-baseline -- progressive enhancement; ignored by browsers without support */
         interpolate-size: allow-keywords;
 
         /* Primary */
@@ -221,6 +226,7 @@
 }
 
 #nd-sidebar {
+    /* eslint-disable-next-line css/no-invalid-properties -- --color-dark-coal is defined in the @theme block, which the linter does not resolve */
     background-color: var(--color-dark-coal);
     border-color: transparent;
 }
@@ -278,11 +284,13 @@ html {
 
 /* Skip layout/paint for off-screen sections */
 .content-auto {
+    /* eslint-disable-next-line css/use-baseline -- progressive enhancement; ignored by browsers without support */
     content-visibility: auto;
     contain-intrinsic-size: auto 600px;
 }
 
 .no-visible-scrollbar {
+    /* eslint-disable-next-line css/use-baseline -- -webkit-scrollbar fallback below covers browsers without support */
     scrollbar-width: none;
     -ms-overflow-style: none;
     -webkit-overflow-scrolling: touch;

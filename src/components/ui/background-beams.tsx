@@ -58,15 +58,17 @@ const paths = [
     "M-37 -581C-37 -581 31 -176 495 -49C959 78 1027 483 1027 483",
 ];
 
+/* eslint-disable sonarjs/pseudo-random -- randomised animation timing, not security-sensitive */
 const gradientConfigs = paths.map(() => {
     return {
         delay: Math.random() * 10,
         duration: Math.random() * 10 + 10,
-        y2End: `${93 + Math.random() * 8}%`,
+        y2End: `${String(93 + Math.random() * 8)}%`,
     };
 });
+/* eslint-enable sonarjs/pseudo-random */
 
-export const BackgroundBeams = memo(({ className }: { className?: string }) => (
+const BackgroundBeams = memo(({ className }: { className?: string }) => (
     <div className={cn("absolute inset-0 flex h-full w-full items-center justify-center [mask-size:40px] [mask-repeat:no-repeat]", className)}>
         <svg
             aria-hidden="true"
@@ -86,7 +88,7 @@ export const BackgroundBeams = memo(({ className }: { className?: string }) => (
             />
 
             {paths.map((path, index) => (
-                <motion.path d={path} key={`path-${index}`} stroke={`url(#linearGradient-${index})`} strokeOpacity="0.4" strokeWidth="0.5" />
+                <motion.path d={path} key={`path-${path}`} stroke={`url(#linearGradient-${String(index)})`} strokeOpacity="0.4" strokeWidth="0.5" />
             ))}
             <defs>
                 {paths.map((path, index) => (
@@ -97,14 +99,14 @@ export const BackgroundBeams = memo(({ className }: { className?: string }) => (
                             y1: ["0%", "100%"],
                             y2: ["0%", gradientConfigs[index].y2End],
                         }}
-                        id={`linearGradient-${index}`}
+                        id={`linearGradient-${String(index)}`}
                         initial={{
                             x1: "0%",
                             x2: "0%",
                             y1: "0%",
                             y2: "0%",
                         }}
-                        key={`gradient-${index}`}
+                        key={`gradient-${path}`}
                         transition={{
                             delay: gradientConfigs[index].delay,
                             duration: gradientConfigs[index].duration,
@@ -137,3 +139,6 @@ export const BackgroundBeams = memo(({ className }: { className?: string }) => (
 ));
 
 BackgroundBeams.displayName = "BackgroundBeams";
+
+// eslint-disable-next-line import/prefer-default-export -- consumers import this component by name
+export { BackgroundBeams };

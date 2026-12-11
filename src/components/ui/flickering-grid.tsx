@@ -28,14 +28,16 @@ const FlickeringGrid: FC<FlickeringGridProperties> = ({
     const [isInView, setIsInView] = useState(false);
 
     const memoizedColor = useMemo(() => {
-        const toRGBA = (color: string) => {
+        const toRGBA = (cssColor: string) => {
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, sonarjs/different-types-comparison -- SSR guard: window is undefined on the server despite DOM typings
             if (globalThis.window === undefined) {
                 return `rgba(0, 0, 0,`;
             }
 
             const canvas = document.createElement("canvas");
 
-            canvas.width = canvas.height = 1;
+            canvas.width = 1;
+            canvas.height = 1;
 
             const context = canvas.getContext("2d");
 
@@ -43,12 +45,12 @@ const FlickeringGrid: FC<FlickeringGridProperties> = ({
                 return "rgba(255, 0, 0,";
             }
 
-            context.fillStyle = color;
+            context.fillStyle = cssColor;
             context.fillRect(0, 0, 1, 1);
 
             const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
 
-            return `rgba(${r}, ${g}, ${b},`;
+            return `rgba(${String(r)}, ${String(g)}, ${String(b)},`;
         };
 
         return toRGBA(color);
@@ -56,21 +58,26 @@ const FlickeringGrid: FC<FlickeringGridProperties> = ({
 
     const setupCanvas = useCallback(
         (canvas: HTMLCanvasElement) => {
+            // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 size must keep falling back, as before
             const canvasWidth = width || canvas.clientWidth;
+            // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 size must keep falling back, as before
             const canvasHeight = height || canvas.clientHeight;
             const dpr = window.devicePixelRatio || 1;
 
+            /* eslint-disable no-param-reassign -- sizing the passed-in canvas element is the purpose of this helper */
             canvas.width = canvasWidth * dpr;
             canvas.height = canvasHeight * dpr;
-            canvas.style.width = `${canvasWidth}px`;
-            canvas.style.height = `${canvasHeight}px`;
+            canvas.style.width = `${String(canvasWidth)}px`;
+            canvas.style.height = `${String(canvasHeight)}px`;
+            /* eslint-enable no-param-reassign */
 
             const cols = Math.floor(canvasWidth / (squareSize + gridGap));
             const rows = Math.floor(canvasHeight / (squareSize + gridGap));
 
             const squares = new Float32Array(cols * rows);
 
-            for (let index = 0; index < squares.length; index++) {
+            for (let index = 0; index < squares.length; index += 1) {
+                // eslint-disable-next-line sonarjs/pseudo-random -- visual flicker effect, not security-sensitive
                 squares[index] = Math.random() * maxOpacity;
             }
 
@@ -88,27 +95,29 @@ const FlickeringGrid: FC<FlickeringGridProperties> = ({
 
     const updateSquares = useCallback(
         (squares: Float32Array, deltaTime: number) => {
-            for (let index = 0; index < squares.length; index++) {
+            /* eslint-disable sonarjs/pseudo-random, no-param-reassign -- visual flicker effect that mutates the shared opacity buffer in place */
+            for (let index = 0; index < squares.length; index += 1) {
                 if (Math.random() < flickerChance * deltaTime) {
                     squares[index] = Math.random() * maxOpacity;
                 }
             }
+            /* eslint-enable sonarjs/pseudo-random, no-param-reassign */
         },
         [flickerChance, maxOpacity],
     );
 
     const drawGrid = useCallback(
-        (context: CanvasRenderingContext2D, width: number, height: number, cols: number, rows: number, squares: Float32Array, dpr: number) => {
-            context.clearRect(0, 0, width, height);
+        (context: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number, cols: number, rows: number, squares: Float32Array, dpr: number) => {
+            context.clearRect(0, 0, canvasWidth, canvasHeight);
             context.fillStyle = "transparent";
-            context.fillRect(0, 0, width, height);
+            context.fillRect(0, 0, canvasWidth, canvasHeight);
 
-            for (let index = 0; index < cols; index++) {
-                for (let index_ = 0; index_ < rows; index_++) {
-                    const opacity = squares[index * rows + index_];
+            for (let index = 0; index < cols; index += 1) {
+                for (let rowIndex = 0; rowIndex < rows; rowIndex += 1) {
+                    const opacity = squares[index * rows + rowIndex];
 
-                    context.fillStyle = `${memoizedColor}${opacity})`;
-                    context.fillRect(index * (squareSize + gridGap) * dpr, index_ * (squareSize + gridGap) * dpr, squareSize * dpr, squareSize * dpr);
+                    context.fillStyle = `${memoizedColor}${String(opacity)})`;
+                    context.fillRect(index * (squareSize + gridGap) * dpr, rowIndex * (squareSize + gridGap) * dpr, squareSize * dpr, squareSize * dpr);
                 }
             }
         },
@@ -119,17 +128,17 @@ const FlickeringGrid: FC<FlickeringGridProperties> = ({
         const canvas = canvasReference.current;
 
         if (!canvas) {
-            return;
+            return undefined;
         }
 
         const context = canvas.getContext("2d");
 
         if (!context) {
-            return;
+            return undefined;
         }
 
         let animationFrameId: number;
-        let { cols, dpr, height, rows, squares, width } = setupCanvas(canvas);
+        let { cols, dpr, height: canvasHeight, rows, squares, width: canvasWidth } = setupCanvas(canvas);
 
         let lastTime = 0;
 
@@ -143,12 +152,12 @@ const FlickeringGrid: FC<FlickeringGridProperties> = ({
             lastTime = time;
 
             updateSquares(squares, deltaTime);
-            drawGrid(context, width * dpr, height * dpr, cols, rows, squares, dpr);
+            drawGrid(context, canvasWidth * dpr, canvasHeight * dpr, cols, rows, squares, dpr);
             animationFrameId = requestAnimationFrame(animate);
         };
 
         const handleResize = () => {
-            ({ cols, dpr, height, rows, squares, width } = setupCanvas(canvas));
+            ({ cols, dpr, height: canvasHeight, rows, squares, width: canvasWidth } = setupCanvas(canvas));
         };
 
         const observer = new IntersectionObserver(
@@ -175,11 +184,13 @@ const FlickeringGrid: FC<FlickeringGridProperties> = ({
 
     return (
         <canvas
-            className={`pointer-events-none size-full ${className}`}
+            className={`pointer-events-none size-full ${String(className)}`}
             height={height}
             ref={canvasReference}
             style={{
+                // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 size must keep falling back, as before
                 height: height || "100%",
+                // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a 0 size must keep falling back, as before
                 width: width || "100%",
             }}
             width={width}

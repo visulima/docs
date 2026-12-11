@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable react-x/no-array-index-key -- static demo code/output lines and the duplicated ticker list have no stable ids; position is their identity */
+
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight, Package, Play } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -21,32 +23,32 @@ interface PackageDemo {
 const packageDemos: PackageDemo[] = [
     {
         code: [
-            "import { createPail } from \"@visulima/pail\";",
+            'import { createPail } from "@visulima/pail";',
             "",
             "const logger = createPail({",
-            "  scope: \"api\",",
+            '  scope: "api",',
             "  throttle: 200,",
             "});",
             "",
-            "logger.info(\"Server started on :3000\");",
+            'logger.info("Server started on :3000");',
         ],
         label: "pail",
         output: [
             { delay: 80, text: "" },
-            { color: "text-emerald-400/80", delay: 200, text: "  \u25CF info  Server started on :3000" },
-            { color: "text-emerald-400/80", delay: 300, text: "  \u25CF info  Database connected" },
-            { color: "text-yellow-400/70", delay: 400, text: "  \u25CF warn  Rate limiter active (200ms)" },
-            { color: "text-emerald-400/80", delay: 200, text: "  \u25CF info  Ready for connections" },
+            { color: "text-emerald-400/80", delay: 200, text: "  \u{25CF} info  Server started on :3000" },
+            { color: "text-emerald-400/80", delay: 300, text: "  \u{25CF} info  Database connected" },
+            { color: "text-yellow-400/70", delay: 400, text: "  \u{25CF} warn  Rate limiter active (200ms)" },
+            { color: "text-emerald-400/80", delay: 200, text: "  \u{25CF} info  Ready for connections" },
         ],
         pkg: "@visulima/pail",
     },
     {
         code: [
-            "import { readJsonSync } from \"@visulima/fs\";",
-            "import { join } from \"@visulima/path\";",
+            'import { readJsonSync } from "@visulima/fs";',
+            'import { join } from "@visulima/path";',
             "",
             "const config = readJsonSync(",
-            "  join(root, \"config.json\"),",
+            '  join(root, "config.json"),',
             ");",
             "",
             "console.log(config);",
@@ -55,8 +57,8 @@ const packageDemos: PackageDemo[] = [
         output: [
             { delay: 80, text: "" },
             { color: "text-white/45", delay: 200, text: "  {" },
-            { color: "text-white/45", delay: 100, text: "    name: \"my-app\"," },
-            { color: "text-white/45", delay: 100, text: "    version: \"1.0.0\"," },
+            { color: "text-white/45", delay: 100, text: '    name: "my-app",' },
+            { color: "text-white/45", delay: 100, text: '    version: "1.0.0",' },
             { color: "text-white/45", delay: 100, text: "    port: 3000," },
             { color: "text-white/45", delay: 100, text: "  }" },
         ],
@@ -64,12 +66,12 @@ const packageDemos: PackageDemo[] = [
     },
     {
         code: [
-            "import { redact } from \"@visulima/redact\";",
+            'import { redact } from "@visulima/redact";',
             "",
             "const safe = redact(userData, [",
-            "  \"password\",",
-            "  \"ssn\",",
-            "  \"token\",",
+            '  "password",',
+            '  "ssn",',
+            '  "token",',
             "]);",
             "console.log(safe);",
         ],
@@ -77,10 +79,10 @@ const packageDemos: PackageDemo[] = [
         output: [
             { delay: 80, text: "" },
             { color: "text-white/45", delay: 150, text: "  {" },
-            { color: "text-white/45", delay: 100, text: "    name: \"Alice\"," },
-            { color: "text-emerald-400/80", delay: 100, text: "    password: \"[REDACTED]\"," },
-            { color: "text-emerald-400/80", delay: 100, text: "    ssn: \"[REDACTED]\"," },
-            { color: "text-white/45", delay: 100, text: "    email: \"alice@example.com\"" },
+            { color: "text-white/45", delay: 100, text: '    name: "Alice",' },
+            { color: "text-emerald-400/80", delay: 100, text: '    password: "[REDACTED]",' },
+            { color: "text-emerald-400/80", delay: 100, text: '    ssn: "[REDACTED]",' },
+            { color: "text-white/45", delay: 100, text: '    email: "alice@example.com"' },
             { color: "text-white/45", delay: 100, text: "  }" },
         ],
         pkg: "@visulima/redact",
@@ -88,32 +90,40 @@ const packageDemos: PackageDemo[] = [
     {
         code: [
             "import { isDisposableEmail }",
-            "  from \"@visulima/disposable-email-domains\";",
+            '  from "@visulima/disposable-email-domains";',
             "",
-            "const a = isDisposableEmail(\"hi@mailinator.com\");",
-            "const b = isDisposableEmail(\"hi@gmail.com\");",
+            'const a = isDisposableEmail("hi@mailinator.com");',
+            'const b = isDisposableEmail("hi@gmail.com");',
             "",
             "console.log(a, b);",
         ],
         label: "email",
         output: [
             { delay: 80, text: "" },
-            { color: "text-crimson-energy/80", delay: 200, text: "  true   \u2190 mailinator.com (disposable)" },
-            { color: "text-emerald-400/80", delay: 200, text: "  false  \u2190 gmail.com (safe)" },
+            { color: "text-crimson-energy/80", delay: 200, text: "  true   \u{2190} mailinator.com (disposable)" },
+            { color: "text-emerald-400/80", delay: 200, text: "  false  \u{2190} gmail.com (safe)" },
         ],
         pkg: "@visulima/disposable-email-domains",
     },
 ];
 
+const WHITESPACE_SPLIT_REGEX = /(\s+)/;
+const WHITESPACE_ONLY_REGEX = /^\s+$/;
+const KEYWORD_REGEX = /^(?:import|from|const|await|export|async|function|type)$/;
+const STRING_START_REGEX = /^["'`]/;
+const PUNCTUATION_REGEX = /^[{}()[\];,=>:]+$/;
+const NUMBER_REGEX = /^\d+$/;
+const BOOLEAN_REGEX = /^(?:true|false|null|undefined)$/;
+
 const CodeLine: FC<{ content: string }> = ({ content }) => {
     if (!content.trim()) {
-        return <span>{"\u00A0"}</span>;
+        return <span>{"\u{A0}"}</span>;
     }
 
     return (
         <span>
-            {content.split(/(\s+)/).map((segment, index) => {
-                if (/^\s+$/.test(segment)) {
+            {content.split(WHITESPACE_SPLIT_REGEX).map((segment, index) => {
+                if (WHITESPACE_ONLY_REGEX.test(segment)) {
                     return <span key={index}>{segment}</span>;
                 }
 
@@ -121,22 +131,23 @@ const CodeLine: FC<{ content: string }> = ({ content }) => {
                     return null;
                 }
 
-                const isKeyword = /^(import|from|const|await|export|async|function|type)$/.test(segment);
-                const isString = /^["'`]/.test(segment);
-                const isPunctuation = /^[{}()[\];,=>:]+$/.test(segment);
-                const isNumber = /^\d+$/.test(segment);
-                const isBoolean = /^(true|false|null|undefined)$/.test(segment);
+                const isKeyword = KEYWORD_REGEX.test(segment);
+                const isString = STRING_START_REGEX.test(segment);
+                const isPunctuation = PUNCTUATION_REGEX.test(segment);
+                const isNumber = NUMBER_REGEX.test(segment);
+                const isBoolean = BOOLEAN_REGEX.test(segment);
 
                 let colorClass = "text-white/55";
 
-                if (isKeyword)
+                if (isKeyword) {
                     colorClass = "text-crimson-energy/70";
-                else if (isString)
+                } else if (isString) {
                     colorClass = "text-sky-sapphire/75";
-                else if (isPunctuation)
+                } else if (isPunctuation) {
                     colorClass = "text-white/20";
-                else if (isNumber || isBoolean)
+                } else if (isNumber || isBoolean) {
                     colorClass = "text-sky-sapphire/60";
+                }
 
                 return (
                     <span className={colorClass} key={index}>
@@ -155,7 +166,10 @@ const PackageShowcase: FC = () => {
     const demo = packageDemos[activeIndex];
 
     const clearTimeouts = useCallback(() => {
-        timeoutsRef.current.forEach(clearTimeout);
+        for (const timeout of timeoutsRef.current) {
+            clearTimeout(timeout);
+        }
+
         timeoutsRef.current = [];
     }, []);
 
@@ -166,22 +180,20 @@ const PackageShowcase: FC = () => {
 
             const d = packageDemos[index];
 
-            if (!d) {
-                return;
-            }
+            const reveal = (lineIndex: number): void => {
+                if (lineIndex > d.output.length) {
+                    return;
+                }
 
-            const reveal = (lineIndex: number) => {
-                if (lineIndex <= d.output.length) {
-                    setVisibleLines(lineIndex);
+                setVisibleLines(lineIndex);
 
-                    if (lineIndex < d.output.length) {
-                        const delay = d.output[lineIndex].delay ?? 100;
-                        const id = setTimeout(() => {
-                            reveal(lineIndex + 1);
-                        }, delay);
+                if (lineIndex < d.output.length) {
+                    const { delay } = d.output[lineIndex];
+                    const id = setTimeout(() => {
+                        reveal(lineIndex + 1);
+                    }, delay);
 
-                        timeoutsRef.current.push(id);
-                    }
+                    timeoutsRef.current.push(id);
                 }
             };
 
@@ -195,6 +207,7 @@ const PackageShowcase: FC = () => {
     );
 
     useEffect(() => {
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-external-store-subscription, react-x/set-state-in-effect -- restarts the timed output animation whenever the active demo changes
         revealOutput(activeIndex);
 
         return clearTimeouts;
@@ -266,8 +279,8 @@ const PackageShowcase: FC = () => {
                                         }
 
                                         return (
-                                            <div key={`${activeIndex}-${index}`}>
-                                                <span className={line.color ?? "text-white/30"}>{line.text || "\u00A0"}</span>
+                                            <div key={`${String(activeIndex)}-${String(index)}`}>
+                                                <span className={line.color ?? "text-white/30"}>{line.text || "\u{A0}"}</span>
                                             </div>
                                         );
                                     })}
@@ -332,7 +345,7 @@ const PackageTicker: FC = () => {
                 {doubled.map((pkg, index) => (
                     <span
                         className="mx-4 inline-flex items-center gap-2 font-mono text-xs text-white/20 transition-colors hover:text-white/40"
-                        key={`${pkg.name}-${index}`}
+                        key={`${pkg.name}-${String(index)}`}
                     >
                         <Package className="h-3 w-3" />
                         @visulima/
@@ -356,9 +369,8 @@ const MainHero: FC = () => (
         >
             <div>
                 <p className="sr-only">
-                    Visulima is a collection of 40+ production-ready, MIT-licensed TypeScript packages for Node.js, Bun, and edge runtimes. It includes
-                    Packem for bundling, Pail for logging, Cerebro for CLI tools, and utilities for file systems, error handling, APIs, data manipulation, and
-                    more.
+                    Visulima is a collection of 40+ production-ready, MIT-licensed TypeScript packages for Node.js, Bun, and edge runtimes. It includes Packem
+                    for bundling, Pail for logging, Cerebro for CLI tools, and utilities for file systems, error handling, APIs, data manipulation, and more.
                 </p>
 
                 <motion.div

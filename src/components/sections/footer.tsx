@@ -83,17 +83,12 @@ const Footer: FC = () => (
                     <h2 className="mb-2 text-xs font-medium uppercase tracking-wider text-white/30">{menu.title}</h2>
                     <div className="flex flex-col space-y-2 text-sm">
                         {menu.links.map((link: TanstackLink | ExternalLinkType) =>
-                            (link as ExternalLinkType).href ? (
-                                <a
-                                    className="text-white/50 transition-colors hover:text-white"
-                                    href={(link as ExternalLinkType).href}
-                                    key={link.title}
-                                    rel="noopener noreferrer"
-                                >
+                            "href" in link ? (
+                                <a className="text-white/50 transition-colors hover:text-white" href={link.href} key={link.title} rel="noopener noreferrer">
                                     {link.title}
                                 </a>
                             ) : (
-                                <Link className="text-white/50 transition-colors hover:text-white" key={link.title} to={(link as TanstackLink).to}>
+                                <Link className="text-white/50 transition-colors hover:text-white" key={link.title} to={link.to}>
                                     {link.title}
                                 </Link>
                             ),
