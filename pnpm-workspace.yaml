@@ -1129,7 +1129,7 @@ overrides:
   # Nested-path overrides force the resolved edge to the patched 8.9.0 line.
   '@actions/http-client>undici': ^8.9.0
   '@vercel/blob>undici': ^8.9.0
-  cheerio>undici: ^8.9.0
+  cheerio>undici: ^8.14.1
   webdriver>undici: ^8.9.0
   vite@>=7.0.0 <=7.3.4: ^7.3.5
   vite@>=8.0.0 <=8.0.15: ^8.0.16
