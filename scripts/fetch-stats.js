@@ -15,7 +15,10 @@
  *   fetchedAt: "..."
  * }
  *
- * Usage: node scripts/fetch-stats.js
+ * Usage: node scripts/fetch-stats.js [--offline]
+ *
+ * --offline writes empty stats without any network request, for jobs that only need the
+ * file to exist with the right shape (lint and type checks).
  */
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -287,7 +290,26 @@ const fetchRepoContributors = async (repo) => {
     return 0;
 };
 
+const writeStats = (stats) => {
+    mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
+    writeFileSync(OUTPUT_PATH, JSON.stringify(stats, null, 4) + "\n");
+};
+
 const main = async () => {
+    if (process.argv.includes("--offline")) {
+        writeStats({
+            weeklyDownloads: {},
+            totalDownloads: {},
+            monthlyChart: {},
+            stars: 0,
+            contributors: 0,
+            fetchedAt: new Date().toISOString(),
+        });
+        console.log(`Wrote empty stats to ${OUTPUT_PATH}`);
+
+        return;
+    }
+
     const cache = loadCache();
     const cutoffDate = getCacheCutoffDate(cache);
 
@@ -353,8 +375,7 @@ const main = async () => {
         fetchedAt: new Date().toISOString(),
     };
 
-    mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
-    writeFileSync(OUTPUT_PATH, JSON.stringify(stats, null, 4) + "\n");
+    writeStats(stats);
 
     const weeklySum = Object.values(weeklyDownloads).reduce((a, b) => a + b, 0);
     const totalSum = Object.values(totalDownloads).reduce((a, b) => a + b, 0);
