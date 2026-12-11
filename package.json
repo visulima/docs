@@ -41,6 +41,8 @@
         "@types/three": "catalog:types",
         "@unpic/react": "catalog:frontend",
         "@vidstack/react": "catalog:frontend",
+        "@visulima/dev-toolbar": "1.1.20",
+        "@visulima/vite-overlay": "2.0.42",
         "@vitejs/plugin-react": "catalog:build",
         "babel-plugin-react-compiler": "catalog:frontend",
         "class-variance-authority": "catalog:prod",
@@ -77,15 +79,13 @@
         "vite": "catalog:build",
         "vite-imagetools": "catalog:build",
         "vite-plugin-svgr": "catalog:build",
-        "zod": "catalog:utils",
-        "@visulima/dev-toolbar": "1.1.18",
-        "@visulima/vite-overlay": "2.0.41"
+        "zod": "catalog:utils"
     },
     "devDependencies": {
         "@anolilab/eslint-config": "catalog:lint",
         "@anolilab/prettier-config": "catalog:lint",
         "@eslint-react/eslint-plugin": "catalog:lint",
-        "@eslint/css": "1.4.0",
+        "@eslint/css": "2.0.1",
         "@netlify/vite-plugin-tanstack-start": "catalog:build",
         "@secretlint/secretlint-rule-preset-recommend": "catalog:lint",
         "@tanstack/eslint-plugin-router": "catalog:lint",
@@ -111,7 +111,7 @@
         "rimraf": "catalog:node",
         "secretlint": "catalog:lint",
         "semantic-release": "catalog:cli",
-        "tailwind-csstree": "0.3.3",
+        "tailwind-csstree": "0.4.4",
         "vitest": "catalog:test"
     },
     "engines": {

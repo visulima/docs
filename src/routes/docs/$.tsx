@@ -61,7 +61,7 @@ const serverLoader = createServerFn({
     // skip the strict output check rather than reshape the framework's type.
     strict: { output: false },
 })
-    .inputValidator((slugs: string[]) => slugs)
+    .validator((slugs: string[]) => slugs)
     .handler(async ({ data: slugs }) => {
         const page = source.getPage(slugs);
 
