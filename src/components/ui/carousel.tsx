@@ -2,16 +2,16 @@ import type { ClassValue } from "clsx";
 import type { UseEmblaCarouselType } from "embla-carousel-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import type { ComponentProps, HTMLAttributes, KeyboardEvent } from "react";
-import { createContext, use, useCallback, useEffect, useState } from "react";
+import type { ComponentProps, HTMLAttributes, JSX, KeyboardEvent } from "react";
+import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type CarouselApi = UseEmblaCarouselType[1];
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
-type CarouselOptions = UseCarouselParameters[0];
-type CarouselPlugin = UseCarouselParameters[1];
+type CarouselOptions = NonNullable<UseCarouselParameters[0]>;
+type CarouselPlugin = NonNullable<UseCarouselParameters[1]>;
 
 type CarouselProperties = {
     opts?: CarouselOptions;
@@ -31,7 +31,7 @@ type CarouselContextProperties = CarouselProperties & {
 
 const CarouselContext = createContext<CarouselContextProperties | null>(null);
 
-function useCarousel() {
+const useCarousel = (): CarouselContextProperties => {
     const context = use(CarouselContext);
 
     if (!context) {
@@ -39,7 +39,7 @@ function useCarousel() {
     }
 
     return context;
-}
+};
 
 const Carousel = ({
     children,
@@ -50,7 +50,7 @@ const Carousel = ({
     ref,
     setApi,
     ...properties
-}: CarouselProperties & HTMLAttributes<HTMLDivElement> & { ref?: React.RefObject<HTMLDivElement | null> }) => {
+}: CarouselProperties & HTMLAttributes<HTMLDivElement> & { ref?: React.RefObject<HTMLDivElement | null> }): JSX.Element => {
     const [carouselReference, api] = useEmblaCarousel(
         {
             ...opts,
@@ -61,13 +61,13 @@ const Carousel = ({
     const [canScrollPrevious, setCanScrollPrevious] = useState(false);
     const [canScrollNext, setCanScrollNext] = useState(false);
 
-    const onSelect = useCallback((api: CarouselApi) => {
-        if (!api) {
+    const onSelect = useCallback((carouselApi: CarouselApi) => {
+        if (!carouselApi) {
             return;
         }
 
-        setCanScrollPrevious(api.canScrollPrev());
-        setCanScrollNext(api.canScrollNext());
+        setCanScrollPrevious(carouselApi.canScrollPrev());
+        setCanScrollNext(carouselApi.canScrollNext());
     }, []);
 
     const scrollPrevious = useCallback(() => {
@@ -91,6 +91,7 @@ const Carousel = ({
         [scrollPrevious, scrollNext],
     );
 
+    /* eslint-disable react-you-might-not-need-an-effect/no-event-handler, react-you-might-not-need-an-effect/no-pass-data-to-parent -- exposes the Embla instance to the parent once it is created (shadcn/ui setApi pattern) */
     useEffect(() => {
         if (!api || !setApi) {
             return;
@@ -98,34 +99,38 @@ const Carousel = ({
 
         setApi(api);
     }, [api, setApi]);
+    /* eslint-enable react-you-might-not-need-an-effect/no-event-handler, react-you-might-not-need-an-effect/no-pass-data-to-parent */
 
     useEffect(() => {
         if (!api) {
-            return;
+            return undefined;
         }
 
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-external-store-subscription, react-x/set-state-in-effect -- syncs scroll state from the Embla instance once it is created; Embla has no useSyncExternalStore API
         onSelect(api);
         api.on("reInit", onSelect);
         api.on("select", onSelect);
 
         return () => {
-            api?.off("select", onSelect);
+            api.off("select", onSelect);
         };
     }, [api, onSelect]);
 
+    const contextValue = useMemo(() => {
+        return {
+            api,
+            canScrollNext,
+            canScrollPrev: canScrollPrevious,
+            carouselRef: carouselReference,
+            opts,
+            orientation,
+            scrollNext,
+            scrollPrev: scrollPrevious,
+        };
+    }, [api, canScrollNext, canScrollPrevious, carouselReference, opts, orientation, scrollNext, scrollPrevious]);
+
     return (
-        <CarouselContext
-            value={{
-                api,
-                canScrollNext,
-                canScrollPrev: canScrollPrevious,
-                carouselRef: carouselReference,
-                opts,
-                orientation: orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
-                scrollNext,
-                scrollPrev: scrollPrevious,
-            }}
-        >
+        <CarouselContext value={contextValue}>
             <div aria-roledescription="carousel" className={cn("relative", className)} onKeyDownCapture={handleKeyDown} ref={ref} role="region" {...properties}>
                 {children}
             </div>
@@ -141,7 +146,7 @@ const CarouselContent = ({
     ...properties
 }: Omit<HTMLAttributes<HTMLDivElement> & { classes?: { root?: ClassValue; wrapper?: ClassValue } }, "className"> & {
     ref?: React.RefObject<HTMLDivElement | null>;
-}) => {
+}): JSX.Element => {
     const { carouselRef, orientation } = useCarousel();
 
     return (
@@ -153,8 +158,8 @@ const CarouselContent = ({
 
 CarouselContent.displayName = "CarouselContent";
 
-const CarouselItem = ({ className, ref, ...properties }: HTMLAttributes<HTMLDivElement> & { ref?: React.RefObject<HTMLDivElement | null> }) => {
-    const { api, orientation } = useCarousel();
+const CarouselItem = ({ className, ref, ...properties }: HTMLAttributes<HTMLDivElement> & { ref?: React.RefObject<HTMLDivElement | null> }): JSX.Element => {
+    const { orientation } = useCarousel();
 
     return (
         <div
@@ -175,7 +180,7 @@ const CarouselPrevious = ({
     size = "icon",
     variant = "outline",
     ...properties
-}: ComponentProps<typeof Button> & { ref?: React.RefObject<HTMLButtonElement | null> }) => {
+}: ComponentProps<typeof Button> & { ref?: React.RefObject<HTMLButtonElement | null> }): JSX.Element => {
     const { canScrollPrev, orientation, scrollPrev } = useCarousel();
 
     return (
@@ -206,7 +211,7 @@ const CarouselNext = ({
     size = "icon",
     variant = "outline",
     ...properties
-}: ComponentProps<typeof Button> & { ref?: React.RefObject<HTMLButtonElement | null> }) => {
+}: ComponentProps<typeof Button> & { ref?: React.RefObject<HTMLButtonElement | null> }): JSX.Element => {
     const { canScrollNext, orientation, scrollNext } = useCarousel();
 
     return (

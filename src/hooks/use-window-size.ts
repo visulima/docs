@@ -1,20 +1,16 @@
 import { useLayoutEffect, useState } from "react";
 
-function useWindowSize() {
-    const [size, setSize] = useState<{
-        height: null | number;
-        width: null | number;
-    }>({
-        height: null,
-        width: null,
-    });
+interface WindowSize {
+    height: null | number;
+    width: null | number;
+}
+
+const useWindowSize = (): WindowSize => {
+    // eslint-disable-next-line unicorn/no-null -- consumers rely on null meaning "not measured yet"
+    const [size, setSize] = useState<WindowSize>({ height: null, width: null });
 
     useLayoutEffect(() => {
-        if (globalThis.window === undefined) {
-            return;
-        }
-
-        const handleResize = () => {
+        const handleResize = (): void => {
             setSize({
                 height: window.innerHeight,
                 width: window.innerWidth,
@@ -23,6 +19,7 @@ function useWindowSize() {
 
         handleResize();
 
+        // eslint-disable-next-line unicorn/prefer-observer-apis -- tracks the viewport (innerWidth/innerHeight), which ResizeObserver cannot observe
         window.addEventListener("resize", handleResize);
 
         return () => {
@@ -31,6 +28,6 @@ function useWindowSize() {
     }, []);
 
     return size;
-}
+};
 
 export default useWindowSize;

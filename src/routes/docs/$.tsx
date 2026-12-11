@@ -1,10 +1,15 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+// eslint-disable-next-line import/no-namespace -- fumadocs documents PageTree as a namespace of types (PageTree.Root, PageTree.Node)
 import type * as PageTree from "fumadocs-core/page-tree";
+import type { TOCItemType } from "fumadocs-core/toc";
+import type { ClientLoader } from "fumadocs-mdx/runtime/browser";
 import browserCollections from "fumadocs-mdx:collections/browser";
 import { DocsLayout } from "fumadocs-ui/layouts/notebook";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/page";
+import type { MDXComponents } from "mdx/types";
+import type { FC, ReactElement } from "react";
 import { useMemo } from "react";
 
 import JsonLd from "@/components/seo/json-ld";
@@ -24,36 +29,47 @@ type ServerLoaderResult = {
 
 type LoaderData = NonNullable<ServerLoaderResult> & { slugs: string };
 
-export const Route = createFileRoute("/docs/$")({
-    component: () => <Page />,
-    loader: async ({ params }): Promise<LoaderData> => {
-        const slugs = params._splat?.split("/") ?? [];
-        const data = await serverLoader({ data: slugs });
+interface ClientDocumentProps {
+    default: FC<{ components?: MDXComponents }>;
+    frontmatter: { description?: string; title?: string };
+    lastModified?: string;
+    toc: TOCItemType[];
+}
 
-        if (!data?.path) {
-            throw notFound();
+const transformPageTree = (root: PageTree.Root): PageTree.Root => {
+    const mapNode = <T extends PageTree.Node>(item: T): T => {
+        const node: T =
+            typeof item.icon === "string"
+                ? {
+                      ...item,
+                      icon: (
+                          <span
+                              // eslint-disable-next-line react/no-danger -- icon is a trusted SVG string from lucide-static (see docs-source)
+                              dangerouslySetInnerHTML={{
+                                  __html: item.icon,
+                              }}
+                          />
+                      ),
+                  }
+                : item;
+
+        if (node.type === "folder") {
+            return {
+                ...node,
+                index: node.index ? mapNode(node.index) : undefined,
+                children: node.children.map((child) => mapNode(child)),
+            };
         }
 
-        await clientLoader.preload(data.path);
+        return node;
+    };
 
-        return { ...data, slugs: slugs.join("/") };
-    },
-    notFoundComponent: (props) => <NotFound {...props}>The documentation page you're looking for doesn't exist or may have been moved.</NotFound>,
-    head: ({ loaderData }) => {
-        if (!loaderData?.title) {
-            return {};
-        }
-
-        return {
-            ...createSeoHead({
-                description: loaderData.description || `Documentation for ${loaderData.title} - Visulima`,
-                ogType: "article",
-                path: `/docs/${loaderData.slugs}`,
-                title: loaderData.title,
-            }),
-        };
-    },
-});
+    return {
+        ...root,
+        children: root.children.map((child) => mapNode(child)),
+        fallback: root.fallback ? transformPageTree(root.fallback) : undefined,
+    };
+};
 
 const serverLoader = createServerFn({
     method: "GET",
@@ -62,7 +78,7 @@ const serverLoader = createServerFn({
     strict: { output: false },
 })
     .validator((slugs: string[]) => slugs)
-    .handler(async ({ data: slugs }) => {
+    .handler(({ data: slugs }) => {
         const page = source.getPage(slugs);
 
         if (!page) {
@@ -80,8 +96,9 @@ const serverLoader = createServerFn({
         };
     });
 
-const clientLoader = browserCollections.docs.createClientLoader({
-    component({ toc, frontmatter, lastModified, default: MDX }: { default: any; frontmatter: any; lastModified?: string; toc: any }) {
+// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access -- generated `.source/browser.ts` is @ts-nocheck, so the collection resolves to any
+const clientLoader: ClientLoader<ClientDocumentProps, Record<string, never>> = browserCollections.docs.createClientLoader({
+    component({ toc, frontmatter, lastModified, default: MDX }: ClientDocumentProps): ReactElement {
         return (
             <DocsPage
                 breadcrumb={{ includePage: true, includeRoot: true }}
@@ -103,17 +120,14 @@ const clientLoader = browserCollections.docs.createClientLoader({
             >
                 <DocsTitle>{frontmatter.title}</DocsTitle>
                 <DocsDescription>{frontmatter.description}</DocsDescription>
-                {lastModified
-                    ? (
+                {lastModified ? (
                     <p className="text-muted-foreground -mt-2 mb-6 text-sm">
-                        Last updated:
-{" "}
+                        Last updated:{" "}
                         <time dateTime={lastModified}>
                             {new Date(lastModified).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}
                         </time>
                     </p>
-                    )
-                    : null}
+                ) : null}
                 <DocsBody>
                     <MDX
                         components={{
@@ -126,13 +140,15 @@ const clientLoader = browserCollections.docs.createClientLoader({
     },
 });
 
-const Page = () => {
-    const data = Route.useLoaderData();
+const routeApi = getRouteApi("/docs/$");
+
+const Page = (): ReactElement => {
+    const data = routeApi.useLoaderData();
     const Content = clientLoader.getComponent(data.path);
     const tree = useMemo(() => transformPageTree(data.tree), [data.tree]);
 
     const articleJsonLd = useMemo(() => {
-        const jsonLd: Record<string, unknown> = {
+        const jsonLd = {
             "@type": "TechArticle",
             author: { "@type": "Organization", name: "Visulima", url: "https://visulima.com" },
             description: data.description,
@@ -141,11 +157,7 @@ const Page = () => {
             url: `https://visulima.com/docs/${data.slugs}`,
         };
 
-        if (data.lastModified) {
-            jsonLd.dateModified = data.lastModified;
-        }
-
-        return jsonLd;
+        return data.lastModified ? { ...jsonLd, dateModified: data.lastModified } : jsonLd;
     }, [data.title, data.description, data.slugs, data.lastModified]);
 
     const breadcrumbItems = useMemo(() => {
@@ -159,7 +171,7 @@ const Page = () => {
             items.push({
                 "@type": "ListItem" as const,
                 item: `https://visulima.com/docs/${slugs.slice(0, index + 1).join("/")}`,
-                name: slug.charAt(0).toUpperCase() + slug.slice(1).split("-").join(" "),
+                name: slug.charAt(0).toUpperCase() + slug.slice(1).replaceAll("-", " "),
                 position: index + 3,
             });
         });
@@ -212,35 +224,36 @@ const Page = () => {
     );
 };
 
-function transformPageTree(root: PageTree.Root): PageTree.Root {
-    function mapNode<T extends PageTree.Node>(item: T): T {
-        if (typeof item.icon === "string") {
-            item = {
-                ...item,
-                icon: (
-                    <span
-                        dangerouslySetInnerHTML={{
-                            __html: item.icon,
-                        }}
-                    />
-                ),
-            };
+// eslint-disable-next-line import/prefer-default-export -- TanStack Router file routes must export a named `Route`
+export const Route = createFileRoute("/docs/$")({
+    component: () => <Page />,
+    loader: async ({ params }): Promise<LoaderData> => {
+        // eslint-disable-next-line no-underscore-dangle -- `_splat` is the param name TanStack Router assigns to the `$` catch-all segment
+        const slugs = params._splat?.split("/") ?? [];
+        const data = await serverLoader({ data: slugs });
+
+        if (!data?.path) {
+            // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router control flow: notFound() returns a sentinel meant to be thrown
+            throw notFound();
         }
 
-        if (item.type === "folder") {
-            return {
-                ...item,
-                index: item.index ? mapNode(item.index) : undefined,
-                children: item.children.map(mapNode),
-            };
+        await clientLoader.preload(data.path);
+
+        return { ...data, slugs: slugs.join("/") };
+    },
+    notFoundComponent: (props) => <NotFound {...props}>The documentation page you&apos;re looking for doesn&apos;t exist or may have been moved.</NotFound>,
+    head: ({ loaderData }) => {
+        if (!loaderData?.title) {
+            return {};
         }
 
-        return item;
-    }
-
-    return {
-        ...root,
-        children: root.children.map(mapNode),
-        fallback: root.fallback ? transformPageTree(root.fallback) : undefined,
-    };
-}
+        return {
+            ...createSeoHead({
+                description: loaderData.description || `Documentation for ${loaderData.title} - Visulima`,
+                ogType: "article",
+                path: `/docs/${loaderData.slugs}`,
+                title: loaderData.title,
+            }),
+        };
+    },
+});

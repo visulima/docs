@@ -1,13 +1,20 @@
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 import { motion, useMotionTemplate, useMotionValue } from "motion/react";
-import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
+import type { ComponentType, JSX, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import CanvasRevealEffect from "@/components/ui/canvas-reveal-effect";
 import { cn } from "@/lib/utils";
 
-export const BentoGrid = ({ children, className }: { children: ReactNode; className?: string }) => (
+type BentoIcon = ComponentType<{ className?: string }>;
+
+const defaultRevealColors = [
+    [59, 130, 246],
+    [139, 92, 246],
+];
+
+export const BentoGrid = ({ children, className }: { children: ReactNode; className?: string }): JSX.Element => (
     <div className={cn("grid w-full grid-cols-4", className)}>{children}</div>
 );
 
@@ -25,9 +32,9 @@ export const BentoCard = ({
     cta: string;
     description: string;
     href: string;
-    Icon: any;
+    Icon: BentoIcon;
     name: string;
-}) => (
+}): JSX.Element => (
     <div
         className={cn(
             "group relative col-span-4 flex flex-col justify-between overflow-hidden",
@@ -66,28 +73,25 @@ export const BentoSpotlightCard = ({
     Icon,
     name,
     radius = 350,
-    revealColors = [
-        [59, 130, 246],
-        [139, 92, 246],
-    ],
+    revealColors = defaultRevealColors,
 }: {
     className: string;
     color?: string;
     description: string;
-    Icon: any;
+    Icon: BentoIcon;
     name: string;
     radius?: number;
     revealColors?: number[][];
-}) => {
+}): JSX.Element => {
     const mouseX = useMotionValue(0);
     const mouseY = useMotionValue(0);
 
-    function handleMouseMove({ clientX, clientY, currentTarget }: ReactMouseEvent<HTMLDivElement>) {
+    const handleMouseMove = ({ clientX, clientY, currentTarget }: ReactMouseEvent<HTMLDivElement>): void => {
         const { left, top } = currentTarget.getBoundingClientRect();
 
         mouseX.set(clientX - left);
         mouseY.set(clientY - top);
-    }
+    };
 
     const maskImage = useMotionTemplate`radial-gradient(${radius}px circle at ${mouseX}px ${mouseY}px, white, transparent 80%)`;
 

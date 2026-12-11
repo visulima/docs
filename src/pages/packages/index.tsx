@@ -69,6 +69,14 @@ const PackageCard: FC<{ pkg: PackageInfo; weeklyDownloads: number }> = ({ pkg, w
     );
 };
 
+const getCategoryButtonClass = (mode: "dark" | "light", isActive: boolean): string => {
+    if (mode === "light") {
+        return isActive ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 text-gray-400 hover:border-gray-400 hover:text-gray-600";
+    }
+
+    return isActive ? "border-white/20 bg-white/10 text-white" : "border-white/6 text-white/40 hover:border-white/10 hover:text-white/60";
+};
+
 const CategoryFilter: FC<{
     active: Category;
     mode: "dark" | "light";
@@ -77,16 +85,7 @@ const CategoryFilter: FC<{
     <div className="flex flex-wrap gap-2">
         {categories.map((cat) => (
             <button
-                className={cn(
-                    "border px-4 py-1.5 font-mono text-xs font-medium transition-all duration-200",
-                    mode === "light"
-                        ? active === cat
-                            ? "border-gray-900 bg-gray-900 text-white"
-                            : "border-gray-200 text-gray-400 hover:border-gray-400 hover:text-gray-600"
-                        : active === cat
-                            ? "border-white/20 bg-white/10 text-white"
-                            : "border-white/6 text-white/40 hover:border-white/10 hover:text-white/60",
-                )}
+                className={cn("border px-4 py-1.5 font-mono text-xs font-medium transition-all duration-200", getCategoryButtonClass(mode, active === cat))}
                 key={cat}
                 onClick={() => {
                     onChange(cat);
@@ -122,7 +121,8 @@ const PackagesListing: FC = () => {
     }, []);
 
     useEffect(() => {
-        fetchStats();
+        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
+        void fetchStats();
     }, [fetchStats]);
 
     const totalWeeklyDownloads = useMemo(() => {
@@ -147,10 +147,10 @@ const PackagesListing: FC = () => {
 
             result = result.filter(
                 (p) =>
-                    p.name.toLowerCase().includes(query)
-                    || p.description.toLowerCase().includes(query)
-                    || p.npmName.toLowerCase().includes(query)
-                    || p.category.toLowerCase().includes(query),
+                    p.name.toLowerCase().includes(query) ||
+                    p.description.toLowerCase().includes(query) ||
+                    p.npmName.toLowerCase().includes(query) ||
+                    p.category.toLowerCase().includes(query),
             );
         }
 
@@ -184,8 +184,8 @@ const PackagesListing: FC = () => {
                         <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-300" />
                         <input
                             className="w-full border border-gray-200 bg-gray-50 py-2 pr-4 pl-9 font-mono text-sm text-gray-900 placeholder-gray-400 outline-none transition-colors focus:border-gray-400 sm:w-64"
-                            onChange={(e) => {
-                                setSearch(e.target.value);
+                            onChange={(event) => {
+                                setSearch(event.target.value);
                             }}
                             placeholder="Search packages..."
                             type="text"

@@ -10,5 +10,11 @@ node_modules
 
 src/content/**
 
+# Written by pnpm, TanStack Router and scripts/generate-packages.js; never hand-formatted.
+pnpm-lock.yaml
+pnpm-workspace.yaml
+src/routeTree.gen.ts
+src/data/packages.ts
+
 **/tsconfig.json
 **/jsconfig.json

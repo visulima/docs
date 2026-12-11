@@ -33,7 +33,7 @@ const GuidelineSection: FC = () => (
                     every environment, saving you time and building trust in production.
                 </GuidelineItem>
                 <GuidelineItem color="border-royal-amethyst" title="Be adaptable">
-                    We understand that every project is unique. That's why our packages are modular and extensible, with customizable functions, hooks, and
+                    We understand that every project is unique. That&apos;s why our packages are modular and extensible, with customizable functions, hooks, and
                     configurations that allow you to adapt them to your exact requirements.
                 </GuidelineItem>
             </div>

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import type { FC } from "react";
+import type { FC, ReactElement } from "react";
 import { useEffect, useState } from "react";
 
 import Section from "@/components/sections/section";
@@ -93,6 +93,32 @@ const getStepColor = (step: BuildStep): string => {
     }
 };
 
+const renderStepText = (step: BuildStep): ReactElement => {
+    if (step.type === "cmd") {
+        return <>{step.text.slice(2)}</>;
+    }
+
+    if (step.text.startsWith("INFO")) {
+        return (
+            <>
+                <span className="text-sky-sapphire/60">INFO</span>
+                <span>{step.text.slice(4)}</span>
+            </>
+        );
+    }
+
+    if (step.text.startsWith("SUCCESS")) {
+        return (
+            <>
+                <span className="text-emerald-400">SUCCESS</span>
+                <span className="text-white/50">{step.text.slice(7)}</span>
+            </>
+        );
+    }
+
+    return <>{step.text}</>;
+};
+
 const PackemTerminal = () => {
     const [seqIndex, setSeqIndex] = useState(0);
     const [visibleSteps, setVisibleSteps] = useState(0);
@@ -113,10 +139,6 @@ const PackemTerminal = () => {
         }
 
         const nextStep = sequence[visibleSteps];
-
-        if (!nextStep) {
-            return;
-        }
 
         const timer = setTimeout(() => {
             setVisibleSteps((v) => v + 1);
@@ -146,27 +168,11 @@ const PackemTerminal = () => {
                             className={cn("whitespace-pre", getStepColor(step))}
                             exit={{ opacity: 0 }}
                             initial={{ opacity: 0, y: 4 }}
-                            key={`${seqIndex}-${i}`}
+                            key={`${String(seqIndex)}-${String(i)}`}
                             transition={{ duration: 0.2, ease: "easeOut" }}
                         >
                             {step.type === "cmd" && <span className="text-sky-sapphire/60">$ </span>}
-                            {step.type === "cmd"
-                                ? step.text.slice(2)
-                                : step.text.startsWith("INFO")
-                                    ? (
-                                <>
-                                    <span className="text-sky-sapphire/60">INFO</span>
-                                    <span>{step.text.slice(4)}</span>
-                                </>
-                                    )
-                                    : step.text.startsWith("SUCCESS")
-                                        ? (
-                                <>
-                                    <span className="text-emerald-400">SUCCESS</span>
-                                    <span className="text-white/50">{step.text.slice(7)}</span>
-                                </>
-                                        )
-                                        : step.text}
+                            {renderStepText(step)}
                         </motion.div>
                     ))}
                 </AnimatePresence>
@@ -226,11 +232,8 @@ const PackemSection = () => (
                     unused — even across dynamic import() boundaries and CSS modules.
                 </FeatureCard>
                 <FeatureCard accentColor="bg-sky-sapphire/40" className="border-l border-white/6" title="Minification">
-                    Includes minifiers for JavaScript, CSS, HTML, and SVG out of the box. Run
-{" "}
-                    <code className="text-sky-sapphire/80">packem build --production</code>
-{" "}
-and your application is built and optimized automatically.
+                    Includes minifiers for JavaScript, CSS, HTML, and SVG out of the box. Run{" "}
+                    <code className="text-sky-sapphire/80">packem build --production</code> and your application is built and optimized automatically.
                 </FeatureCard>
             </div>
             <div className="grid grid-cols-2 border-x border-b border-white/6">
@@ -239,18 +242,9 @@ and your application is built and optimized automatically.
                     configure your package.json and Packem handles the rest.
                 </FeatureCard>
                 <FeatureCard accentColor="bg-sky-sapphire/40" className="border-t border-l border-white/6" title="Transformer">
-                    Supports different transformers for your source code:
-{" "}
-<code className="text-sky-sapphire/80">esbuild</code>
-,
-{" "}
-                    <code className="text-sky-sapphire/80">swc</code>
-,
-<code className="text-sky-sapphire/80">sucrase</code>
-,
-{" "}
-                    <code className="text-sky-sapphire/80">oxc</code>
-, and custom transformers.
+                    Supports different transformers for your source code: <code className="text-sky-sapphire/80">esbuild</code>,{" "}
+                    <code className="text-sky-sapphire/80">swc</code>,<code className="text-sky-sapphire/80">sucrase</code>,{" "}
+                    <code className="text-sky-sapphire/80">oxc</code>, and custom transformers.
                 </FeatureCard>
             </div>
         </div>
@@ -272,11 +266,13 @@ const PailTerminal = () => {
     const [visibleLines, setVisibleLines] = useState(0);
 
     useEffect(() => {
+        let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
         const interval = setInterval(() => {
             setVisibleLines((previous) => {
                 if (previous >= LOG_LINES.length) {
                     // Reset after a pause
-                    setTimeout(setVisibleLines, 800, 0);
+                    resetTimer = setTimeout(setVisibleLines, 800, 0);
 
                     return previous;
                 }
@@ -287,6 +283,7 @@ const PailTerminal = () => {
 
         return () => {
             clearInterval(interval);
+            clearTimeout(resetTimer);
         };
     }, []);
 
@@ -309,7 +306,7 @@ const PailTerminal = () => {
                             className="flex items-baseline gap-0"
                             exit={{ opacity: 0, y: -4 }}
                             initial={{ opacity: 0, y: 6 }}
-                            key={`${line.level}-${i}`}
+                            key={`${line.level}-${String(i)}`}
                             transition={{ duration: 0.3, ease: "easeOut" }}
                         >
                             <span className={cn("w-5 shrink-0", line.color)}>{line.prefix}</span>
@@ -364,8 +361,8 @@ const PailSection = () => (
 
             <div className="grid grid-cols-2 border-x border-white/6">
                 <FeatureCard accentColor="bg-crimson-energy/40" title="Effortless Logging, Minimal Syntax">
-                    Get started instantly with Pail's intuitive design. Whether you're debugging or tracking processes, the minimal syntax ensures your focus
-                    stays on coding, not configuration.
+                    Get started instantly with Pail&apos;s intuitive design. Whether you&apos;re debugging or tracking processes, the minimal syntax ensures
+                    your focus stays on coding, not configuration.
                 </FeatureCard>
                 <FeatureCard accentColor="bg-crimson-energy/40" className="border-l border-white/6" title="More Than Just Logs">
                     Leverage built-in timers, stack traces, error formatting, spam prevention by throttling logs, secrets filtering, and object interpolation to
@@ -426,6 +423,7 @@ const CerebroTerminal = () => {
                     () => {
                         setCharIndex((c) => c + 1);
                     },
+                    // eslint-disable-next-line sonarjs/pseudo-random -- visual typing jitter, not security-sensitive
                     60 + Math.random() * 40,
                 );
 
@@ -450,6 +448,7 @@ const CerebroTerminal = () => {
                     () => {
                         setCharIndex((c) => c + 1);
                     },
+                    // eslint-disable-next-line sonarjs/pseudo-random -- visual typing jitter, not security-sensitive
                     45 + Math.random() * 30,
                 );
 
@@ -486,23 +485,28 @@ const CerebroTerminal = () => {
             };
         }
 
-        if (phase === "done") {
-            const timer = setTimeout(() => {
-                setSeqIndex((s) => s + 1);
-                setCharIndex(0);
-                setOutputIndex(0);
-                setPhase("typing-cmd");
-            }, 1000);
+        const timer = setTimeout(() => {
+            setSeqIndex((s) => s + 1);
+            setCharIndex(0);
+            setOutputIndex(0);
+            setPhase("typing-cmd");
+        }, 1000);
 
-            return () => {
-                clearTimeout(timer);
-            };
-        }
+        return () => {
+            clearTimeout(timer);
+        };
     }, [phase, charIndex, outputIndex, seq]);
 
     const typedCommand = phase === "typing-cmd" ? seq.command.slice(0, charIndex) : seq.command;
-    const typedFlags = phase === "typing-flags" ? seq.flags.slice(0, charIndex) : phase === "typing-cmd" ? "" : seq.flags;
-    const showCursor = phase === "typing-cmd" || phase === "typing-flags";
+    let typedFlags = seq.flags;
+
+    if (phase === "typing-flags") {
+        typedFlags = seq.flags.slice(0, charIndex);
+    } else if (phase === "typing-cmd") {
+        typedFlags = "";
+    }
+
+    const isShowCursor = phase === "typing-cmd" || phase === "typing-flags";
 
     return (
         <div className="flex h-full flex-col">
@@ -520,7 +524,7 @@ const CerebroTerminal = () => {
                     <span className="text-royal-amethyst/60">$</span>
                     <span className="ml-2 text-white/80">{typedCommand}</span>
                     {typedFlags && <span className="ml-1 text-white/40">{typedFlags}</span>}
-                    {showCursor && (
+                    {isShowCursor && (
                         <motion.span
                             animate={{ opacity: [1, 0] }}
                             className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-royal-amethyst/60"
@@ -530,13 +534,13 @@ const CerebroTerminal = () => {
                 </div>
 
                 <AnimatePresence>
-                    {(phase === "output" || phase === "done")
-                        && seq.output.slice(0, outputIndex).map((line, i) => (
+                    {(phase === "output" || phase === "done") &&
+                        seq.output.slice(0, outputIndex).map((line, i) => (
                             <motion.div
                                 animate={{ opacity: 1, x: 0 }}
                                 className={line.color}
                                 initial={{ opacity: 0, x: -4 }}
-                                key={`${seqIndex}-${i}`}
+                                key={`${String(seqIndex)}-${String(i)}`}
                                 transition={{ duration: 0.25, ease: "easeOut" }}
                             >
                                 {line.text}
@@ -587,11 +591,7 @@ const CerebroSection = () => (
                     developer.
                 </FeatureCard>
                 <FeatureCard accentColor="bg-royal-amethyst/40" className="border-l border-white/6" title="Auto-documentation">
-                    Pass
-{" "}
-<code className="text-royal-amethyst/80">--help</code>
-{" "}
-to any CLI command for automatically generated help, flag options, and argument
+                    Pass <code className="text-royal-amethyst/80">--help</code> to any CLI command for automatically generated help, flag options, and argument
                     information.
                 </FeatureCard>
             </div>
@@ -601,11 +601,7 @@ to any CLI command for automatically generated help, flag options, and argument
                     TypeScript, but everything works in either language.
                 </FeatureCard>
                 <FeatureCard accentColor="bg-royal-amethyst/40" className="border-t border-l border-white/6" title="Autocomplete">
-                    Terminal autocompletion with the
-{" "}
-<code className="text-royal-amethyst/80">--autocomplete</code>
-{" "}
-flag. Users complete command and flag names
+                    Terminal autocompletion with the <code className="text-royal-amethyst/80">--autocomplete</code> flag. Users complete command and flag names
                     by pressing tab.
                 </FeatureCard>
             </div>

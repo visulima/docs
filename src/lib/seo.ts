@@ -1,7 +1,7 @@
 const SITE_URL = "https://visulima.com";
 const SITE_NAME = "Visulima";
-const DEFAULT_DESCRIPTION
-    = "A collection of high-quality, modular TypeScript packages for Node.js, browsers, and edge runtimes. Build faster with Packem, Pail, Cerebro, and 40+ open-source tools.";
+const DEFAULT_DESCRIPTION =
+    "A collection of high-quality, modular TypeScript packages for Node.js, browsers, and edge runtimes. Build faster with Packem, Pail, Cerebro, and 40+ open-source tools.";
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.jpg`;
 
 interface SeoOptions {
@@ -14,7 +14,18 @@ interface SeoOptions {
     title: string;
 }
 
-export function createSeoHead(options: SeoOptions) {
+interface JsonLdData {
+    "@type": string;
+    [key: string]: unknown;
+}
+
+interface SeoHead {
+    links: Record<string, string>[];
+    meta: Record<string, string>[];
+    title: string;
+}
+
+export const createSeoHead = (options: SeoOptions): SeoHead => {
     const { canonical, description = DEFAULT_DESCRIPTION, noindex = false, ogImage = DEFAULT_OG_IMAGE, ogType = "website", path, title } = options;
 
     const fullTitle = title === SITE_NAME ? title : `${title} - ${SITE_NAME}`;
@@ -45,10 +56,8 @@ export function createSeoHead(options: SeoOptions) {
     const links: Record<string, string>[] = [{ href: url, rel: "canonical" }];
 
     return { links, meta, title: fullTitle };
-}
+};
 
-export function createJsonLd(data: Record<string, unknown>): string {
-    return JSON.stringify({ "@context": "https://schema.org", ...data });
-}
+export const createJsonLd = (data: JsonLdData): string => JSON.stringify({ "@context": "https://schema.org", ...data });
 
 export { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL };

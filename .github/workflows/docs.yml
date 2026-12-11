@@ -98,7 +98,7 @@ jobs:
                   NETLIFY_SITE_ID: "${{ secrets.NETLIFY_SITE_ID }}"
               # --no-build: the "Build" step already built dist/client. Without it the CLI runs the
               # build again, which re-fetches the source docs and can fail on a transient fetch error.
-              run: "npx --yes netlify-cli@27.12.1 deploy --no-build --prod --dir dist/client --message \"${GITHUB_SHA}\""
+              run: 'npx --yes netlify-cli@27.12.1 deploy --no-build --prod --dir dist/client --message "${GITHUB_SHA}"'
 
             # Non-production deploys get a stable alias per pull request, so the preview URL
             # stays the same across pushes. The alias names the repository the pull request

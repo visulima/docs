@@ -1,6 +1,6 @@
 import { CheckIcon, ChevronRightIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
-import * as React from "react";
+import type { ComponentPropsWithoutRef, ComponentRef, HTMLAttributes, JSX, RefObject } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -22,9 +22,9 @@ const ContextMenuSubTrigger = ({
     inset,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubTrigger> & {
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubTrigger> & {
     inset?: boolean;
-} & { ref?: React.RefObject<React.ElementRef<typeof ContextMenuPrimitive.SubTrigger> | null> }) => (
+} & { ref?: RefObject<ComponentRef<typeof ContextMenuPrimitive.SubTrigger> | null> }): JSX.Element => (
     <ContextMenuPrimitive.SubTrigger
         className={cn(
             "focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none",
@@ -45,9 +45,9 @@ const ContextMenuSubContent = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent> & {
-    ref?: React.RefObject<React.ElementRef<typeof ContextMenuPrimitive.SubContent> | null>;
-}) => (
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent> & {
+    ref?: RefObject<ComponentRef<typeof ContextMenuPrimitive.SubContent> | null>;
+}): JSX.Element => (
     <ContextMenuPrimitive.SubContent
         className={cn(
             "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 min-w-[8rem] overflow-hidden rounded-md border p-1 shadow-lg",
@@ -64,9 +64,9 @@ const ContextMenuContent = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content> & {
-    ref?: React.RefObject<React.ElementRef<typeof ContextMenuPrimitive.Content> | null>;
-}) => (
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content> & {
+    ref?: RefObject<ComponentRef<typeof ContextMenuPrimitive.Content> | null>;
+}): JSX.Element => (
     <ContextMenuPrimitive.Portal>
         <ContextMenuPrimitive.Content
             className={cn(
@@ -86,9 +86,9 @@ const ContextMenuItem = ({
     inset,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & {
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & {
     inset?: boolean;
-} & { ref?: React.RefObject<React.ElementRef<typeof ContextMenuPrimitive.Item> | null> }) => (
+} & { ref?: RefObject<ComponentRef<typeof ContextMenuPrimitive.Item> | null> }): JSX.Element => (
     <ContextMenuPrimitive.Item
         className={cn(
             "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50",
@@ -108,9 +108,9 @@ const ContextMenuCheckboxItem = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem> & {
-    ref?: React.RefObject<React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem> | null>;
-}) => (
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem> & {
+    ref?: RefObject<ComponentRef<typeof ContextMenuPrimitive.CheckboxItem> | null>;
+}): JSX.Element => (
     <ContextMenuPrimitive.CheckboxItem
         checked={checked}
         className={cn(
@@ -136,9 +136,9 @@ const ContextMenuRadioItem = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.RadioItem> & {
-    ref?: React.RefObject<React.ElementRef<typeof ContextMenuPrimitive.RadioItem> | null>;
-}) => (
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.RadioItem> & {
+    ref?: RefObject<ComponentRef<typeof ContextMenuPrimitive.RadioItem> | null>;
+}): JSX.Element => (
     <ContextMenuPrimitive.RadioItem
         className={cn(
             "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50",
@@ -163,9 +163,9 @@ const ContextMenuLabel = ({
     inset,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Label> & {
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Label> & {
     inset?: boolean;
-} & { ref?: React.RefObject<React.ElementRef<typeof ContextMenuPrimitive.Label> | null> }) => (
+} & { ref?: RefObject<ComponentRef<typeof ContextMenuPrimitive.Label> | null> }): JSX.Element => (
     <ContextMenuPrimitive.Label className={cn("text-foreground px-2 py-1.5 text-sm font-semibold", inset && "pl-8", className)} ref={ref} {...properties} />
 );
 
@@ -175,13 +175,13 @@ const ContextMenuSeparator = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator> & {
-    ref?: React.RefObject<React.ElementRef<typeof ContextMenuPrimitive.Separator> | null>;
-}) => <ContextMenuPrimitive.Separator className={cn("bg-border -mx-1 my-1 h-px", className)} ref={ref} {...properties} />;
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator> & {
+    ref?: RefObject<ComponentRef<typeof ContextMenuPrimitive.Separator> | null>;
+}): JSX.Element => <ContextMenuPrimitive.Separator className={cn("bg-border -mx-1 my-1 h-px", className)} ref={ref} {...properties} />;
 
 ContextMenuSeparator.displayName = ContextMenuPrimitive.Separator.displayName;
 
-const ContextMenuShortcut = ({ className, ...properties }: React.HTMLAttributes<HTMLSpanElement>) => (
+const ContextMenuShortcut = ({ className, ...properties }: HTMLAttributes<HTMLSpanElement>): JSX.Element => (
     <span className={cn("text-muted-foreground ml-auto text-xs tracking-widest", className)} {...properties} />
 );
 

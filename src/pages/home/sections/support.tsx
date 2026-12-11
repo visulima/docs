@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, CircleDot, GitPullRequest } from "lucide-react";
+import type { FC } from "react";
 
 import Section from "@/components/sections/section";
 import SectionTitle from "@/components/sections/section-title";
@@ -61,22 +62,22 @@ const SupportCard = ({
     </div>
 );
 
-const SupportSection = () => (
+const SupportSection: FC = () => (
     <>
         <Section classes={{ root: "pb-0" }} mode="light">
             <div className="col-span-2">
                 <SectionTitle
-                    description={(
+                    description={
                         <span className="flex flex-col gap-4">
                             <span>
-                                Community is the heart of open source. The success of our packages wouldn't be possible without the incredible contributions of
-                                users, testers, and developers who collaborate with us every day.
+                                Community is the heart of open source. The success of our packages wouldn&apos;t be possible without the incredible
+                                contributions of users, testers, and developers who collaborate with us every day.
                             </span>
                             <span className="text-gray-400">
                                 Want to get involved? Here are some tips on how you can make a meaningful impact on our open source projects.
                             </span>
                         </span>
-                      )}
+                    }
                     mode="light"
                     prefix="Support"
                     title="Contribute to our work and keep us going"
@@ -85,8 +86,8 @@ const SupportSection = () => (
         </Section>
         <Section classes={{ root: "pt-20" }} mode="light">
             <SupportCard accentColor="via-sky-sapphire/30" className="mr-px" icon={BookOpen} iconColor="text-sky-sapphire/70" title="Ready to help us out?">
-                Be sure to check out the package's contribution guidelines first. They'll walk you through the process on how to properly submit an issue or
-                pull request to our repositories.
+                Be sure to check out the package&apos;s contribution guidelines first. They&apos;ll walk you through the process on how to properly submit an
+                issue or pull request to our repositories.
             </SupportCard>
             <div className="hidden lg:col-span-2 lg:block" />
 
@@ -100,6 +101,7 @@ const SupportSection = () => (
                 accentColor="via-emerald-500/30"
                 banner={GoodFirstIssueBanner}
                 className="mr-px"
+                // eslint-disable-next-line no-secrets/no-secrets -- public GitHub issue search URL, not a secret
                 href="https://github.com/issues?q=is%3Aopen+is%3Aissue+user%3Avisulima+is%3Apublic+label%3A%22good+first+issue%22%2C%22help+wanted%22+"
                 icon={CircleDot}
                 iconColor="text-emerald-400/70"

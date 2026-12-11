@@ -2,25 +2,25 @@
 
 import { XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import * as React from "react";
+import type { ComponentProps, JSX } from "react";
 
 import { cn } from "@/lib/utils";
 
-const Dialog = ({ ...properties }: React.ComponentProps<typeof DialogPrimitive.Root>) => <DialogPrimitive.Root data-slot="dialog" {...properties} />;
+const Dialog = ({ ...properties }: ComponentProps<typeof DialogPrimitive.Root>): JSX.Element => <DialogPrimitive.Root data-slot="dialog" {...properties} />;
 
-const DialogTrigger = ({ ...properties }: React.ComponentProps<typeof DialogPrimitive.Trigger>) => (
+const DialogTrigger = ({ ...properties }: ComponentProps<typeof DialogPrimitive.Trigger>): JSX.Element => (
     <DialogPrimitive.Trigger data-slot="dialog-trigger" {...properties} />
 );
 
-const DialogPortal = ({ ...properties }: React.ComponentProps<typeof DialogPrimitive.Portal>) => (
+const DialogPortal = ({ ...properties }: ComponentProps<typeof DialogPrimitive.Portal>): JSX.Element => (
     <DialogPrimitive.Portal data-slot="dialog-portal" {...properties} />
 );
 
-const DialogClose = ({ ...properties }: React.ComponentProps<typeof DialogPrimitive.Close>) => (
+const DialogClose = ({ ...properties }: ComponentProps<typeof DialogPrimitive.Close>): JSX.Element => (
     <DialogPrimitive.Close data-slot="dialog-close" {...properties} />
 );
 
-const DialogOverlay = ({ className, ...properties }: React.ComponentProps<typeof DialogPrimitive.Overlay>) => (
+const DialogOverlay = ({ className, ...properties }: ComponentProps<typeof DialogPrimitive.Overlay>): JSX.Element => (
     <DialogPrimitive.Overlay
         className={cn(
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
@@ -36,9 +36,9 @@ const DialogContent = ({
     className,
     showCloseButton = true,
     ...properties
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+}: ComponentProps<typeof DialogPrimitive.Content> & {
     showCloseButton?: boolean;
-}) => (
+}): JSX.Element => (
     <DialogPortal data-slot="dialog-portal">
         <DialogOverlay />
         <DialogPrimitive.Content
@@ -63,19 +63,19 @@ const DialogContent = ({
     </DialogPortal>
 );
 
-const DialogHeader = ({ className, ...properties }: React.ComponentProps<"div">) => (
+const DialogHeader = ({ className, ...properties }: ComponentProps<"div">): JSX.Element => (
     <div className={cn("flex flex-col gap-2 text-center sm:text-left", className)} data-slot="dialog-header" {...properties} />
 );
 
-const DialogFooter = ({ className, ...properties }: React.ComponentProps<"div">) => (
+const DialogFooter = ({ className, ...properties }: ComponentProps<"div">): JSX.Element => (
     <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} data-slot="dialog-footer" {...properties} />
 );
 
-const DialogTitle = ({ className, ...properties }: React.ComponentProps<typeof DialogPrimitive.Title>) => (
+const DialogTitle = ({ className, ...properties }: ComponentProps<typeof DialogPrimitive.Title>): JSX.Element => (
     <DialogPrimitive.Title className={cn("text-lg leading-none font-semibold", className)} data-slot="dialog-title" {...properties} />
 );
 
-const DialogDescription = ({ className, ...properties }: React.ComponentProps<typeof DialogPrimitive.Description>) => (
+const DialogDescription = ({ className, ...properties }: ComponentProps<typeof DialogPrimitive.Description>): JSX.Element => (
     <DialogPrimitive.Description className={cn("text-muted-foreground text-sm", className)} data-slot="dialog-description" {...properties} />
 );
 

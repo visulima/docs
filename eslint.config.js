@@ -15,6 +15,7 @@ export default createConfig({
         "package.json",
         "README.md",
         "CHANGELOG.md",
+        "src/routeTree.gen.ts",
     ],
     typescript: {
         tsconfigPath: "./tsconfig.json",

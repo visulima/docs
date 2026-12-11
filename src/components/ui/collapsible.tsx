@@ -1,14 +1,15 @@
 import { Collapsible as CollapsiblePrimitive } from "radix-ui";
+import type { ComponentProps, JSX } from "react";
 
-const Collapsible = ({ ...properties }: React.ComponentProps<typeof CollapsiblePrimitive.Root>) => (
+const Collapsible = ({ ...properties }: ComponentProps<typeof CollapsiblePrimitive.Root>): JSX.Element => (
     <CollapsiblePrimitive.Root data-slot="collapsible" {...properties} />
 );
 
-const CollapsibleTrigger = ({ ...properties }: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>) => (
+const CollapsibleTrigger = ({ ...properties }: ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>): JSX.Element => (
     <CollapsiblePrimitive.CollapsibleTrigger data-slot="collapsible-trigger" {...properties} />
 );
 
-const CollapsibleContent = ({ ...properties }: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>) => (
+const CollapsibleContent = ({ ...properties }: ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>): JSX.Element => (
     <CollapsiblePrimitive.CollapsibleContent data-slot="collapsible-content" {...properties} />
 );
 

@@ -9,28 +9,31 @@ const screens = {
     xl: "1280px",
 };
 
+// eslint-disable-next-line no-secrets/no-secrets -- commit hash in a source URL, not a secret
 // https://github.com/pmndrs/zustand/blob/833f57ed131e94f3ed48627d4cfbf09cb9c7df03/src/react.ts#L20-L23
-const isSSR = globalThis.window === undefined || !globalThis.navigator || /ServerSideRendering/.test(globalThis.navigator.userAgent);
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, sonarjs/different-types-comparison, n/no-unsupported-features/node-builtins -- SSR detection: window/navigator are undefined on the server despite DOM typings
+const isSSR = globalThis.window === undefined || !globalThis.navigator || /ServerSideRendering/.test(navigator.userAgent);
 
 const isBrowser = !isSSR;
 
 const useIsomorphicEffect = isBrowser ? useLayoutEffect : useEffect;
 
-function useBreakpoint(breakpoint: keyof typeof screens, defaultValue: boolean = false) {
-    const [match, setMatch] = useState(() => defaultValue);
+const useIsBreakpoint = (breakpoint: keyof typeof screens, isMatchByDefault = false): boolean => {
+    const [match, setMatch] = useState(() => isMatchByDefault);
 
     useIsomorphicEffect(() => {
-        if (!(isBrowser && "matchMedia" in globalThis && globalThis.matchMedia)) {
+        if (!(isBrowser && "matchMedia" in globalThis)) {
             return undefined;
         }
 
-        const value = screens[breakpoint] ?? "999999px";
-        const query = globalThis.matchMedia(`(min-width: ${value})`);
+        const value = screens[breakpoint];
+        const query = matchMedia(`(min-width: ${value})`);
 
-        function listener(event: MediaQueryListEvent) {
+        const listener = (event: MediaQueryListEvent): void => {
             setMatch(event.matches);
-        }
+        };
 
+        // eslint-disable-next-line react-x/set-state-in-effect -- sync with the live media query after mount; initial state must match SSR default
         setMatch(query.matches);
 
         query.addEventListener("change", listener);
@@ -38,15 +41,15 @@ function useBreakpoint(breakpoint: keyof typeof screens, defaultValue: boolean =
         return () => {
             query.removeEventListener("change", listener);
         };
-    }, [breakpoint, defaultValue]);
+    }, [breakpoint, isMatchByDefault]);
 
     return match;
-}
+};
 
 const Breakpoint: FC<{ breakpoint: "sm" | "md" | "lg" | "xl" | "2xl"; desktop: ReactNode; mobile: ReactNode }> = ({ breakpoint, desktop, mobile }) => {
-    const show = useBreakpoint(breakpoint);
+    const isShow = useIsBreakpoint(breakpoint);
 
-    if (show) {
+    if (isShow) {
         return desktop;
     }
 

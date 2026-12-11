@@ -8,6 +8,7 @@ const server = createFromSource(source, {
     language: "english",
 });
 
+// eslint-disable-next-line import/prefer-default-export -- TanStack Router file routes must export a named `Route`
 export const Route = createFileRoute("/api/search")({
     server: {
         handlers: {

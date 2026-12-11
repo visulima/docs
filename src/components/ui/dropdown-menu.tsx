@@ -1,6 +1,6 @@
 import { CheckIcon, ChevronRightIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import * as React from "react";
+import type { ComponentPropsWithoutRef, ComponentRef, HTMLAttributes, JSX, RefObject } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -22,9 +22,9 @@ const DropdownMenuSubTrigger = ({
     inset,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
+}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
     inset?: boolean;
-} & { ref?: React.RefObject<React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger> | null> }) => (
+} & { ref?: RefObject<ComponentRef<typeof DropdownMenuPrimitive.SubTrigger> | null> }): JSX.Element => (
     <DropdownMenuPrimitive.SubTrigger
         className={cn(
             "focus:bg-accent data-[state=open]:bg-accent flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -45,9 +45,9 @@ const DropdownMenuSubContent = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent> & {
-    ref?: React.RefObject<React.ElementRef<typeof DropdownMenuPrimitive.SubContent> | null>;
-}) => (
+}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent> & {
+    ref?: RefObject<ComponentRef<typeof DropdownMenuPrimitive.SubContent> | null>;
+}): JSX.Element => (
     <DropdownMenuPrimitive.SubContent
         className={cn(
             "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 min-w-[8rem] overflow-hidden rounded-md border p-1 shadow-lg",
@@ -65,9 +65,9 @@ const DropdownMenuContent = ({
     ref,
     sideOffset = 4,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> & {
-    ref?: React.RefObject<React.ElementRef<typeof DropdownMenuPrimitive.Content> | null>;
-}) => (
+}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> & {
+    ref?: RefObject<ComponentRef<typeof DropdownMenuPrimitive.Content> | null>;
+}): JSX.Element => (
     <DropdownMenuPrimitive.Portal>
         <DropdownMenuPrimitive.Content
             className={cn(
@@ -89,9 +89,9 @@ const DropdownMenuItem = ({
     inset,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
+}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
     inset?: boolean;
-} & { ref?: React.RefObject<React.ElementRef<typeof DropdownMenuPrimitive.Item> | null> }) => (
+} & { ref?: RefObject<ComponentRef<typeof DropdownMenuPrimitive.Item> | null> }): JSX.Element => (
     <DropdownMenuPrimitive.Item
         className={cn(
             "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
@@ -111,9 +111,9 @@ const DropdownMenuCheckboxItem = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & {
-    ref?: React.RefObject<React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem> | null>;
-}) => (
+}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & {
+    ref?: RefObject<ComponentRef<typeof DropdownMenuPrimitive.CheckboxItem> | null>;
+}): JSX.Element => (
     <DropdownMenuPrimitive.CheckboxItem
         checked={checked}
         className={cn(
@@ -139,9 +139,9 @@ const DropdownMenuRadioItem = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem> & {
-    ref?: React.RefObject<React.ElementRef<typeof DropdownMenuPrimitive.RadioItem> | null>;
-}) => (
+}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem> & {
+    ref?: RefObject<ComponentRef<typeof DropdownMenuPrimitive.RadioItem> | null>;
+}): JSX.Element => (
     <DropdownMenuPrimitive.RadioItem
         className={cn(
             "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden transition-colors select-none data-disabled:pointer-events-none data-disabled:opacity-50",
@@ -166,9 +166,9 @@ const DropdownMenuLabel = ({
     inset,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
+}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
     inset?: boolean;
-} & { ref?: React.RefObject<React.ElementRef<typeof DropdownMenuPrimitive.Label> | null> }) => (
+} & { ref?: RefObject<ComponentRef<typeof DropdownMenuPrimitive.Label> | null> }): JSX.Element => (
     <DropdownMenuPrimitive.Label className={cn("px-2 py-1.5 text-sm font-semibold", inset && "pl-8", className)} ref={ref} {...properties} />
 );
 
@@ -178,13 +178,13 @@ const DropdownMenuSeparator = ({
     className,
     ref,
     ...properties
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator> & {
-    ref?: React.RefObject<React.ElementRef<typeof DropdownMenuPrimitive.Separator> | null>;
-}) => <DropdownMenuPrimitive.Separator className={cn("bg-muted -mx-1 my-1 h-px", className)} ref={ref} {...properties} />;
+}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator> & {
+    ref?: RefObject<ComponentRef<typeof DropdownMenuPrimitive.Separator> | null>;
+}): JSX.Element => <DropdownMenuPrimitive.Separator className={cn("bg-muted -mx-1 my-1 h-px", className)} ref={ref} {...properties} />;
 
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
-const DropdownMenuShortcut = ({ className, ...properties }: React.HTMLAttributes<HTMLSpanElement>) => (
+const DropdownMenuShortcut = ({ className, ...properties }: HTMLAttributes<HTMLSpanElement>): JSX.Element => (
     <span className={cn("ml-auto text-xs tracking-widest opacity-60", className)} {...properties} />
 );
 

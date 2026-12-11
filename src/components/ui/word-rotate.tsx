@@ -2,6 +2,7 @@
 
 import type { HTMLMotionProps } from "motion/react";
 import { AnimatePresence, motion } from "motion/react";
+import type { JSX } from "react";
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -9,21 +10,18 @@ import { cn } from "@/lib/utils";
 interface WordRotateProperties {
     className?: string;
     duration?: number;
-    framerProps?: HTMLMotionProps<"h1">;
+    framerProps?: Omit<HTMLMotionProps<"h1">, "key">;
     words: string[];
 }
 
-const WordRotate = ({
-    className,
-    duration = 2500,
-    framerProps: framerProperties = {
-        animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: 50 },
-        initial: { opacity: 0, y: -50 },
-        transition: { duration: 0.25, ease: "easeOut" },
-    },
-    words,
-}: WordRotateProperties) => {
+const defaultFramerProperties: Omit<HTMLMotionProps<"h1">, "key"> = {
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: 50 },
+    initial: { opacity: 0, y: -50 },
+    transition: { duration: 0.25, ease: "easeOut" },
+};
+
+const WordRotate = ({ className, duration = 2500, framerProps: framerProperties = defaultFramerProperties, words }: WordRotateProperties): JSX.Element => {
     const [index, setIndex] = useState(0);
 
     useEffect(() => {

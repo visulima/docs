@@ -11,16 +11,16 @@ import JsonLd from "@/components/seo/json-ld";
 import { NotFound } from "@/pages/not-found";
 import appCss from "@/styles/app.css?url";
 
-const TanStackRouterDevtools
-    = process.env.NODE_ENV === "production"
+const TanStackRouterDevtools =
+    process.env.NODE_ENV === "production"
         ? () => null
-        : lazy(() =>
-            import("@tanstack/react-router-devtools").then((res) => {
-                return {
-                    default: res.TanStackRouterDevtools,
-                };
-            }),
-        );
+        : lazy(async () => {
+              const { TanStackRouterDevtools: Devtools } = await import("@tanstack/react-router-devtools");
+
+              return {
+                  default: Devtools,
+              };
+          });
 
 const RootDocument: FC<PropsWithChildren> = ({ children }) => (
     <html lang="en" suppressHydrationWarning>
@@ -81,6 +81,7 @@ const RootDocument: FC<PropsWithChildren> = ({ children }) => (
     </html>
 );
 
+// eslint-disable-next-line import/prefer-default-export -- TanStack Router file routes must export a named `Route`
 export const Route = createRootRoute({
     component: () => (
         <RootDocument>
@@ -94,6 +95,7 @@ export const Route = createRootRoute({
                 {
                     as: "image",
                     fetchPriority: "high",
+                    // eslint-disable-next-line no-secrets/no-secrets -- public Cloudinary asset URL, not a secret
                     href: "https://res.cloudinary.com/anolilab/video/upload/ac_none/v1749136422/visulima/slywtsotc6ayuxx5gxok.jpg",
                     rel: "preload",
                     type: "image/jpeg",

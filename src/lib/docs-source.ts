@@ -1,17 +1,16 @@
+/* eslint-disable unicorn/name-replacements -- file name is imported across the app (and mirrors fumadocs' "docs" collection); renaming is out of scope */
 import { loader } from "fumadocs-core/source";
 import { docs } from "fumadocs-mdx:collections/server";
+// eslint-disable-next-line import/no-namespace -- icons are looked up by name at runtime, so the whole lucide-static namespace is needed
 import * as icons from "lucide-static";
 
+const iconMap = new Map<string, string>(Object.entries(icons));
+
+// eslint-disable-next-line import/prefer-default-export -- named `source` export is the fumadocs convention consumed across the app
 export const source = loader({
     baseUrl: "/docs",
     icon(icon) {
-        if (!icon) {
-            return;
-        }
-
-        if (icon in icons) {
-            return icons[icon as keyof typeof icons];
-        }
+        return icon ? iconMap.get(icon) : undefined;
     },
     source: docs.toFumadocsSource(),
 });

@@ -15,4 +15,3 @@ for (const root of SOURCE_ROOTS) {
         throw new Error(`Source checkout missing packages/: ${root}. Check it out, or set DOCS_SOURCE_ROOTS.`);
     }
 }
-

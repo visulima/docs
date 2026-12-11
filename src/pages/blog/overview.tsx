@@ -1,5 +1,6 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { compareAsc, format } from "date-fns";
+import type { FC } from "react";
 
 import Section from "@/components/sections/section";
 import {
@@ -36,16 +37,20 @@ type BlogEntry = {
     url: string;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- there is no /blog route file yet, so the route id is cast to root
 const routeApi = getRouteApi("/blog/" as "/");
 
 const blogsPerPage = 5; // As per original code context
 const maxLinksToShowInPagination = 5; // Number of direct page links (e.g., 1,2,3,4,5 or 3,4,5,6,7)
 
-const Overview = () => {
-    const allBlogsRaw = routeApi.useLoaderData();
+// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- there is no /blog route file yet, so blog paths are not in the typed route tree
+const blogPostPath = (url: string): "." => `/blog${url}` as unknown as ".";
+
+const Overview: FC = () => {
     // Explicitly type allBlogs to ensure downstream types are correct.
     // It's better if useLoaderData() is generically typed or the loader itself provides a typed response.
-    const allBlogs: BlogEntry[] = allBlogsRaw ?? [];
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- routeApi is cast to root (no /blog route file yet), so its loader data is untyped
+    const allBlogs: BlogEntry[] = (routeApi.useLoaderData() as BlogEntry[] | undefined) ?? [];
 
     // `getRouteApi("/blog/" as "/")` casts to root (no /blog route file yet), so
     // search params come back as `{}`. Re-type to the shape the page actually uses.
@@ -72,22 +77,8 @@ const Overview = () => {
         return compareAsc(dateA, dateB);
     });
 
-    const [first4Blogs, restOfBlogs]: [BlogEntry[], BlogEntry[]] = sortedBlogs.reduce<[BlogEntry[], BlogEntry[]]>(
-        (accumulator, blog) => {
-            if (accumulator[0].length < 4) {
-                accumulator[0].push(blog);
-
-                if (accumulator[0].length === 4) {
-                    accumulator[1].push(blog);
-                }
-            } else {
-                accumulator[1].push(blog);
-            }
-
-            return accumulator;
-        },
-        [[], []],
-    );
+    const first4Blogs = sortedBlogs.slice(0, 4);
+    const restOfBlogs = sortedBlogs.length >= 4 ? sortedBlogs.slice(3) : [];
 
     const totalRestBlogsCount = restOfBlogs.length;
     const totalPages = Math.ceil(totalRestBlogsCount / blogsPerPage);
@@ -99,7 +90,7 @@ const Overview = () => {
     const pageNumbersForLinks: number[] = [];
 
     if (totalPages > 0) {
-        for (let index = 0; index < maxLinksToShowInPagination; index++) {
+        for (let index = 0; index < maxLinksToShowInPagination; index += 1) {
             const pageNumber = pageIndex + index;
 
             if (pageNumber <= totalPages) {
@@ -121,6 +112,9 @@ const Overview = () => {
             return undefined;
         }
     };
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- there is no /blog route file yet, so its search params are untyped
+    const pageSearch = (page: number): never => ({ includeCategories, pageIndex: page }) as never;
 
     const getFormattedDate = (dateValue: string | number | Date | undefined): string | undefined => {
         if (!dateValue) {
@@ -166,7 +160,7 @@ const Overview = () => {
                     <>
                         <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-12 sm:mt-10 md:grid-cols-2 xl:grid-cols-3">
                             {first4Blogs.map((blog, index) => (
-                                <Link key={`main-blog-${blog.file.flattenedPath}`} to={`/blog${blog.url}` as unknown as "."}>
+                                <Link key={`main-blog-${blog.file.flattenedPath}`} to={blogPostPath(blog.url)}>
                                     <div
                                         className={cn("relative isolate", {
                                             "min-xl:hidden": index > 2, // Original logic for hiding items
@@ -174,6 +168,7 @@ const Overview = () => {
                                     >
                                         <div className="relative aspect-1200/630 overflow-hidden rounded-2xl bg-gray-950/5 shadow-[0_2px_10px] shadow-gray-900/20">
                                             <img
+                                                // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an empty title must also fall back to the default alt text
                                                 alt={blog.data.title || "Blog post image"}
                                                 className="absolute inset-0 size-full object-cover"
                                                 decoding="async"
@@ -187,7 +182,7 @@ const Overview = () => {
                                             <dl className="order-first">
                                                 <dt className="sr-only">Published</dt>
                                                 <dd className="text-sm text-gray-950">
-                                                    {blog.data.publishedAt && (
+                                                    {Boolean(blog.data.publishedAt) && (
                                                         <time dateTime={getSafeDateTime(blog.data.publishedAt)}>{getFormattedDate(blog.data.publishedAt)}</time>
                                                     )}
                                                 </dd>
@@ -198,6 +193,7 @@ const Overview = () => {
                             ))}
                         </div>
 
+                        {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- keeps list semantics in Safari/VoiceOver, which drops them for list-style: none */}
                         <ul className="mt-20 flex flex-col gap-4" role="list">
                             {paginatedRestBlogs.map((blog, index) => (
                                 <li key={`rest-blog-${blog.file.flattenedPath}`}>
@@ -206,7 +202,7 @@ const Overview = () => {
                                             hidden: pageIndex !== 1,
                                             "hidden xl:flex": index === 0,
                                         })}
-                                        to={`/blog${blog.url}` as unknown as "."}
+                                        to={blogPostPath(blog.url)}
                                     >
                                         <svg
                                             aria-hidden="true"
@@ -243,7 +239,7 @@ const Overview = () => {
                                                                 strokeWidth="1.5"
                                                             />
                                                         </svg>
-                                                        {blog.data.publishedAt && (
+                                                        {Boolean(blog.data.publishedAt) && (
                                                             <time dateTime={getSafeDateTime(blog.data.publishedAt)}>
                                                                 {getFormattedDate(blog.data.publishedAt)}
                                                             </time>
@@ -254,6 +250,7 @@ const Overview = () => {
                                                     <dt className="sr-only">Authors</dt>
                                                     <dd className="-mr-2 first-of-type:mr-0">
                                                         <img
+                                                            // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an empty title must also fall back to the default alt text
                                                             alt={blog.data.title || "Author image"} // Consider specific author alt text
                                                             className="size-6 rounded-full"
                                                             decoding="async"
@@ -274,41 +271,31 @@ const Overview = () => {
 
                         <Pagination>
                             <PaginationContent>
-                                {pageIndex > 1
-                                    ? (
+                                {pageIndex > 1 ? (
                                     <PaginationItem>
-                                        <PaginationPrevious search={{ includeCategories, pageIndex: pageIndex - 1 } as never} to="/blog/" />
+                                        <PaginationPrevious search={pageSearch(pageIndex - 1)} to="/blog/" />
                                     </PaginationItem>
-                                    )
-                                    : null}
+                                ) : null}
 
                                 {pageNumbersForLinks.map((pageNumber) => (
-                                    <PaginationItem key={`pagination-item-${pageNumber}`}>
-                                        <PaginationLink
-                                            isActive={pageIndex === pageNumber}
-                                            search={{ includeCategories, pageIndex: pageNumber } as never}
-                                            to="/blog/"
-                                        >
+                                    <PaginationItem key={`pagination-item-${String(pageNumber)}`}>
+                                        <PaginationLink isActive={pageIndex === pageNumber} search={pageSearch(pageNumber)} to="/blog/">
                                             {pageNumber}
                                         </PaginationLink>
                                     </PaginationItem>
                                 ))}
 
-                                {pageNumbersForLinks.length > 0 && pageNumbersForLinks[pageNumbersForLinks.length - 1] < totalPages
-                                    ? (
+                                {pageNumbersForLinks.length > 0 && pageNumbersForLinks[pageNumbersForLinks.length - 1] < totalPages ? (
                                     <PaginationItem>
                                         <PaginationEllipsis />
                                     </PaginationItem>
-                                    )
-                                    : null}
+                                ) : null}
 
-                                {pageIndex < totalPages
-                                    ? (
+                                {pageIndex < totalPages ? (
                                     <PaginationItem>
-                                        <PaginationNext search={{ includeCategories, pageIndex: pageIndex + 1 } as never} to="/blog/" />
+                                        <PaginationNext search={pageSearch(pageIndex + 1)} to="/blog/" />
                                     </PaginationItem>
-                                    )
-                                    : null}
+                                ) : null}
                             </PaginationContent>
                         </Pagination>
                     </>

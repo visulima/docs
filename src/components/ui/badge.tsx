@@ -1,7 +1,7 @@
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 import { Slot as SlotPrimitive } from "radix-ui";
-import * as React from "react";
+import type { ComponentProps, JSX } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ const Badge = ({
     className,
     variant,
     ...properties
-}: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) => {
+}: ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }): JSX.Element => {
     const Comp = asChild ? SlotPrimitive.Slot : "span";
 
     return <Comp className={cn(badgeVariants({ variant }), className)} data-slot="badge" {...properties} />;

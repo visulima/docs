@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createSeoHead } from "@/lib/seo";
 import PackagesListing from "@/pages/packages";
 
+// eslint-disable-next-line import/prefer-default-export -- TanStack Router file routes must export a named `Route`
 export const Route = createFileRoute("/packages/")({
     component: () => <PackagesListing />,
     head: () => {

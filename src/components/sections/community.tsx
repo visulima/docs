@@ -1,7 +1,9 @@
+import type { FC } from "react";
+
 import Section from "@/components/sections/section";
 import SectionTitle from "@/components/sections/section-title";
 
-const Community = () => (
+const Community: FC = () => (
     <div>
         <Section>
             <SectionTitle

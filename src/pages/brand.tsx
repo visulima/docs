@@ -1,3 +1,5 @@
+import type { FC } from "react";
+
 import VisulimaLogo from "@/assets/visulima_logo.svg?react";
 import Section from "@/components/sections/section";
 import SectionTitle from "@/components/sections/section-title";
@@ -67,9 +69,7 @@ const Typeface = () => (
         <div className="bg-ivory border-coal/10 col-span-3 border-y font-sans text-6xl">
             Aa Bb Cc Dd Ee Ff Gg
             <br />
-            Hh Ii Jj Kk Ll Mm Nn Oo
-{" "}
-<br />
+            Hh Ii Jj Kk Ll Mm Nn Oo <br />
             Pp Qq Rr Ss Tt Uu Vv
             <br />
             Ww Xx Yy Zz
@@ -80,9 +80,7 @@ const Typeface = () => (
         <div className="bg-ivory border-coal/10 col-span-3 border-y font-mono text-6xl">
             Aa Bb Cc Dd Ee Ff Gg
             <br />
-            Hh Ii Jj Kk Ll Mm Nn Oo
-{" "}
-<br />
+            Hh Ii Jj Kk Ll Mm Nn Oo <br />
             Pp Qq Rr Ss Tt Uu Vv
             <br />
             Ww Xx Yy Zz
@@ -92,7 +90,7 @@ const Typeface = () => (
     </>
 );
 
-const Brand = () => (
+const Brand: FC = () => (
     <Section
         classes={{
             childrenWrapper: "gap-y-20",
@@ -101,19 +99,19 @@ const Brand = () => (
         <SectionTitle classes={{ root: "col-span-4" }} description="" title="Brand assets" />
         <SectionTitle
             classes={{ root: "col-span-2" }}
-            description={(
+            description={
                 <div className="flex flex-col gap-5">
                     <p>
                         The Visulima brand is a set of assets that represent the project. These assets include the logo, colors, and typography. The brand
                         assets are used to maintain a consistent look and feel across all Visulima products and marketing materials.
                     </p>
-                    <p>Please don't edit, recolor, or wang-jangle the brand elements. There are plenty of variations to work with.</p>
+                    <p>Please don&apos;t edit, recolor, or wang-jangle the brand elements. There are plenty of variations to work with.</p>
                     <p>
                         Additionally, please do not use our brand names or logos for resale on clothing, stickers, or other merchandise without explicit written
                         consent.
                     </p>
                 </div>
-              )}
+            }
             position="center"
             title="Brand Usage"
         />

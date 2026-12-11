@@ -12,12 +12,36 @@ import SectionSeparator from "@/components/sections/section-separator";
 
 import SupportSection from "./home/sections/support";
 
+const getRotateOffset = (index: number): number => {
+    if (index === 1) {
+        return -3;
+    }
+
+    if (index === 2) {
+        return 5;
+    }
+
+    return -2;
+};
+
+const getYOffset = (index: number): number => {
+    if (index === 1) {
+        return -6;
+    }
+
+    if (index === 2) {
+        return 8;
+    }
+
+    return -4;
+};
+
 const ScatteredDigit: FC<{ char: string; delay: number; index: number }> = ({ char, delay, index }) => {
     const drift = useMemo(() => {
         return {
-            rotate: (index - 1) * 8 + (index === 1 ? -3 : index === 2 ? 5 : -2),
+            rotate: (index - 1) * 8 + getRotateOffset(index),
             x: (index - 1) * 4,
-            y: index === 1 ? -6 : index === 2 ? 8 : -4,
+            y: getYOffset(index),
         };
     }, [index]);
 
@@ -75,10 +99,12 @@ export const NotFound: FC<PropsWithChildren<NotFoundRouteProps>> = ({ children }
     const [pathname, setPathname] = useState("/...");
 
     useEffect(() => {
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-initialize-state, react-x/set-state-in-effect, unicorn/no-unnecessary-global-this -- the server renders a placeholder and the real path is only read on the client to avoid a hydration mismatch; the bare location global is banned by no-restricted-globals and window.* by unicorn/prefer-global-this
         setPathname(globalThis.location.pathname);
     }, []);
 
     const handleGoBack = useCallback(() => {
+        // eslint-disable-next-line unicorn/no-unnecessary-global-this -- the bare global is banned by no-restricted-globals and window.* by unicorn/prefer-global-this
         globalThis.history.back();
     }, []);
 
@@ -99,6 +125,7 @@ export const NotFound: FC<PropsWithChildren<NotFoundRouteProps>> = ({ children }
                     <div className="col-span-2 lg:col-span-4 flex flex-col items-center">
                         <div className="relative flex items-baseline gap-1 text-[7rem] leading-none tracking-tighter sm:text-[9rem] lg:text-[11rem]">
                             {["4", "0", "4"].map((char, i) => (
+                                // eslint-disable-next-line react-x/no-array-index-key -- static list with a duplicate digit; position is the identity
                                 <ScatteredDigit char={char} delay={0.1 + i * 0.12} index={i} key={i} />
                             ))}
 
@@ -118,6 +145,7 @@ export const NotFound: FC<PropsWithChildren<NotFoundRouteProps>> = ({ children }
                         >
                             <h1 className="text-xl font-bold tracking-tight text-white/90 sm:text-2xl">Page not found</h1>
                             <p className="max-w-sm text-sm leading-relaxed text-white/40">
+                                {/* eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- falsy children (empty string, false) must also show the default message */}
                                 {children || "The page you're looking for doesn't exist or has been moved to a different location."}
                             </p>
                             <motion.div

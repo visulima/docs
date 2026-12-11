@@ -1,15 +1,17 @@
 "use client";
 
 import type { ClassValue } from "clsx";
+import type { MotionValue } from "motion/react";
 import { motion, useMotionTemplate, useMotionValue } from "motion/react";
-import type { FC, PropsWithChildren } from "react";
+import type { FC, MouseEvent as ReactMouseEvent, PropsWithChildren } from "react";
 import React, { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+// eslint-disable-next-line no-secrets/no-secrets -- plain alphabet used for the decorative random text, not a secret
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-const CardPattern = ({ mouseX, mouseY, randomString }: any) => {
+const CardPattern = ({ mouseX, mouseY, randomString }: { mouseX: MotionValue<number>; mouseY: MotionValue<number>; randomString: string }) => {
     const maskImage = useMotionTemplate`radial-gradient(250px at ${mouseX}px ${mouseY}px, white, transparent)`;
     const style = { maskImage, WebkitMaskImage: maskImage };
 
@@ -32,7 +34,8 @@ const CardPattern = ({ mouseX, mouseY, randomString }: any) => {
 const generateRandomString = (length: number) => {
     let result = "";
 
-    for (let index = 0; index < length; index++) {
+    for (let index = 0; index < length; index += 1) {
+        // eslint-disable-next-line sonarjs/pseudo-random -- decorative text, not security-sensitive
         result += characters.charAt(Math.floor(Math.random() * characters.length));
     }
 
@@ -46,17 +49,16 @@ const EvervaultCard: FC<PropsWithChildren<{ classes?: { innerCircle?: ClassValue
     const [randomString, setRandomString] = useState("");
 
     useEffect(() => {
-        const string_ = generateRandomString(1500);
-
-        setRandomString(string_);
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-initialize-state, react-x/set-state-in-effect -- random text is generated after mount so SSR and hydration markup match
+        setRandomString(generateRandomString(1500));
     }, []);
 
-    function onMouseMove({ clientX, clientY, currentTarget }: any) {
+    const onMouseMove = ({ clientX, clientY, currentTarget }: ReactMouseEvent<HTMLDivElement>): void => {
         const { left, top } = currentTarget.getBoundingClientRect();
 
         mouseX.set(clientX - left);
         mouseY.set(clientY - top);
-    }
+    };
 
     return (
         <div className={cn("relative flex aspect-square h-full w-full items-center justify-center bg-transparent p-0.5", classes?.root)}>
