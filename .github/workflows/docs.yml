@@ -15,10 +15,13 @@ on: # yamllint disable-line rule:truthy
             - "source-preview"
     workflow_dispatch: # yamllint disable-line rule:empty-values
 
-# Keyed on the repository too: visulima/docs and every source repository number their pull
-# requests independently, so a bare number would let two unrelated previews cancel each other.
+# Every production deploy (a push, a manual run, a source-updated dispatch from any repository)
+# shares one group, so a newer one cancels an older one instead of racing it to the site. A
+# preview is keyed on its repository too: visulima/docs and every source repository number
+# their pull requests independently, so a bare number would let two unrelated previews cancel
+# each other.
 concurrency:
-    group: "docs-${{ github.event.client_payload.repo || github.repository }}-${{ github.event.client_payload.pr || github.event.pull_request.number || github.ref }}"
+    group: "${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.action == 'source-updated') && 'docs-production' || format('docs-{0}-{1}', github.event.client_payload.repo || github.repository, github.event.client_payload.pr || github.event.pull_request.number || github.ref) }}"
     cancel-in-progress: true
 
 permissions:

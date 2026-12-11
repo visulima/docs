@@ -4,10 +4,11 @@
 rules:
     dangerous-triggers:
         # pull_request_target is required where the workflow needs write access
-        # (labelling, PR comments). Neither workflow checks out PR-controlled refs,
-        # so the fork-takeover pattern that makes pull_request_target dangerous
-        # doesn't apply here.
+        # (labelling, PR comments, deleting caches). None of these workflows checks
+        # out PR-controlled refs, so the fork-takeover pattern that makes
+        # pull_request_target dangerous doesn't apply here.
         ignore:
+            - "cache-clear.yml"
             - "pr-size.yml"
             - "semantic-pull-request.yml"
 
