@@ -1128,7 +1128,7 @@ overrides:
   # cannot re-catch (pnpm matches the rewritten spec, not the resolved version).
   # Nested-path overrides force the resolved edge to the patched 8.9.0 line.
   '@actions/http-client>undici': ^8.9.0
-  '@vercel/blob>undici': ^8.9.0
+  '@vercel/blob>undici': ^8.14.1
   cheerio>undici: ^8.9.0
   webdriver>undici: ^8.9.0
   vite@>=7.0.0 <=7.3.4: ^7.3.5
