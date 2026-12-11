@@ -266,19 +266,23 @@ const PailTerminal = () => {
     const [visibleLines, setVisibleLines] = useState(0);
 
     useEffect(() => {
+        let shown = 0;
         let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
         const interval = setInterval(() => {
-            setVisibleLines((previous) => {
-                if (previous >= LOG_LINES.length) {
-                    // Reset after a pause
-                    resetTimer = setTimeout(setVisibleLines, 800, 0);
+            if (shown < LOG_LINES.length) {
+                shown += 1;
+                setVisibleLines(shown);
 
-                    return previous;
-                }
+                return;
+            }
 
-                return previous + 1;
-            });
+            // Reset after a pause
+            resetTimer ??= setTimeout(() => {
+                resetTimer = undefined;
+                shown = 0;
+                setVisibleLines(0);
+            }, 800);
         }, 1200);
 
         return () => {

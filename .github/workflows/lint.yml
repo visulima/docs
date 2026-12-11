@@ -43,11 +43,12 @@ jobs:
                   run-npm-audit: false
 
             # Type-aware linting and tsc import the fumadocs collections (.source) and
-            # src/data/stats.json, which are generated and gitignored.
+            # src/data/stats.json, which are generated and gitignored. Lint only needs the
+            # stats file's shape, so it is written empty instead of fetched from npm and GitHub.
             - name: "Generate the content collections and stats"
               run: |
                   pnpm exec fumadocs-mdx
-                  node scripts/fetch-stats.js
+                  node scripts/fetch-stats.js --offline
 
             - name: "Prettier"
               run: "pnpm run lint:prettier"
