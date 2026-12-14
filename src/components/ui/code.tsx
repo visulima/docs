@@ -48,7 +48,6 @@ const useHighlightedCode = (
             setHighlighted(html);
         };
 
-        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
         void highlightCode();
     }, [mode, code, language, lightTheme, darkTheme]);
 
@@ -172,7 +171,6 @@ export const CodeComparison: FC<CodeComparisonProperties> = ({
             setHighlightedAfter(after);
         };
 
-        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
         void highlightCode();
     }, [mode, beforeCode, afterCode, afterLanguage, beforeLanguage, lightTheme, darkTheme]);
 
