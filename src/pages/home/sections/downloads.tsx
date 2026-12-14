@@ -167,7 +167,6 @@ const useDownloadStats = (): DownloadStats => {
     }, []);
 
     useEffect(() => {
-        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
         void fetchStats();
     }, [fetchStats]);
 

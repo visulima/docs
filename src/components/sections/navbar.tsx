@@ -312,7 +312,7 @@ const Logo = ({ pathname }: { pathname: string }) => {
                     <span
                         className={itemClass}
                         onClick={() => {
-                            // eslint-disable-next-line no-void, n/no-unsupported-features/node-builtins -- fire-and-forget clipboard write from a browser click handler; the node-builtins rule assumes a Node runtime
+                            // eslint-disable-next-line n/no-unsupported-features/node-builtins -- browser click handler; the node-builtins rule assumes a Node runtime
                             void navigator.clipboard.writeText(visulimaLogoRaw);
                         }}
                     >

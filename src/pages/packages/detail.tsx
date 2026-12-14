@@ -73,7 +73,7 @@ const CopyButton: FC<{ text: string }> = ({ text }) => {
     const [copied, setCopied] = useState(false);
 
     const handleCopy = useCallback(() => {
-        // eslint-disable-next-line no-void, n/no-unsupported-features/node-builtins -- fire-and-forget clipboard write from a browser click handler; the node-builtins rule assumes a Node runtime
+        // eslint-disable-next-line n/no-unsupported-features/node-builtins -- browser click handler; the node-builtins rule assumes a Node runtime
         void navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(setCopied, 2000, false);
@@ -179,7 +179,6 @@ const PackageDetail: FC = () => {
     }, []);
 
     useEffect(() => {
-        // eslint-disable-next-line no-void -- fire-and-forget from an effect/handler; awaiting is not possible here and .catch/.then are rejected by unicorn/prefer-await
         void fetchStats();
     }, [fetchStats]);
 
