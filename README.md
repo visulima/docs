@@ -40,6 +40,7 @@ Requirements: Node.js `^22.24.0 || ^24.24.0 || >=26.15.0` and pnpm `12.30.1`.
 ```bash
 pnpm install
 pnpm run sources   # clone visulima/visulima and visulima/vis into .sources/
+node scripts/fetch-stats.js --offline   # create src/data/stats.json, needed by dev
 pnpm run dev
 ```
 
