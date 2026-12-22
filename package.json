@@ -87,7 +87,6 @@
         "@eslint-react/eslint-plugin": "catalog:lint",
         "@eslint/css": "2.0.1",
         "@netlify/vite-plugin-tanstack-start": "catalog:build",
-        "@secretlint/secretlint-rule-preset-recommend": "catalog:lint",
         "@tanstack/eslint-plugin-router": "catalog:lint",
         "@testing-library/jest-dom": "catalog:test",
         "@testing-library/react": "catalog:test",
@@ -115,7 +114,7 @@
         "vitest": "catalog:test"
     },
     "engines": {
-        "node": "^22.14.0 || >=24.10.0"
+        "node": "^22.24.0 || ^24.24.0 || >=26.15.0"
     },
-    "packageManager": "pnpm@11.28.2"
+    "packageManager": "pnpm@12.30.1"
 }

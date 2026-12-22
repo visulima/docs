@@ -39,45 +39,6 @@ allowBuilds:
   workerd: true
   yarn: true
 
-auditConfig:
-  ignoreGhsas:
-    # lodash.set prototype pollution — dev-only path
-    # (redact/__bench__ > @qiwi/masker); no patched release of the
-    # frozen per-method package exists. Re-check if @qiwi/masker updates.
-    - GHSA-p6mc-m468-83gw
-    # extract-zip symlink path traversal. The advisory names 2.0.2 as the fix
-    # but no such release exists — 2.0.1 is the latest published version — so
-    # neither an upgrade nor an override can resolve it. Every path is
-    # dev-only tooling (apps/web > @netlify/vite-plugin-tanstack-start, and
-    # inspector > webdriverio > @puppeteer/browsers), each unpacking archives
-    # it fetched itself, so no untrusted zip reaches it. Re-check when
-    # extract-zip publishes a patched release.
-    - GHSA-jmr9-qjv8-65gv
-    # Second extract-zip symlink advisory, same story: it names 2.0.2 as the
-    # fix and 2.0.1 is still the latest published version. Same dev-only paths.
-    - GHSA-7pqw-9j4j-h8q3
-    # node-forge RSA PKCS#1 v1.5 signature verification leniency. The advisory
-    # names 1.4.1 as the fix but 1.4.0 is still the latest published version.
-    # Only reached through listhen (Nuxt/Nitro/vinxi/Netlify dev servers in
-    # apps/web and storage-client examples), which uses forge to mint a
-    # self-signed dev certificate and never verifies untrusted signatures.
-    # Re-check when node-forge publishes 1.4.1.
-    - GHSA-86w9-cpqp-85rv
-    # braces stack exhaustion on deeply nested brace patterns. The advisory
-    # names 3.0.4 as the fix but 3.0.3 is still the latest published version.
-    # Reached via micromatch (fast-glob, semantic-release, findup-sync, ...),
-    # which only expands glob patterns authored in repo config/tooling, never
-    # attacker-supplied input. Re-check when braces publishes 3.0.4.
-    - GHSA-vfj7-8cjw-p6xm
-    # sprintf-js unbounded precision specifier DoS. The advisory names 1.1.4 as
-    # the fix but no such release exists — 1.1.3 is still the latest published
-    # version — so neither an upgrade nor an override can resolve it. Reached
-    # only through @anolilab/lint-staged-config > jest > ... > js-yaml >
-    # argparse, dev-only tooling that formats strings authored in this repo,
-    # never attacker-supplied format strings. Re-check when sprintf-js
-    # publishes 1.1.4.
-    - GHSA-hp3w-g68c-fv3c
-
 autoInstallPeers: true
 
 blockExoticSubdeps: true
@@ -91,53 +52,48 @@ catalogs:
     '@tailwindcss/vite': 4.3.5
     '@vitejs/plugin-react': 6.3.1
     unplugin-fonts: 2.1.0
-    vite: 8.4.2
+    vite: 8.4.5
     vite-imagetools: 12.0.2
     vite-plugin-svgr: 5.2.0
   cli:
     semantic-release: 25.0.9
   dev:
-    '@babel/core': 8.1.5
+    '@babel/core': 8.1.9
     '@total-typescript/ts-reset': ^0.6.1
     happy-dom: 21.0.4
   frontend:
     '@fuma-comment/react': 1.6.0
-    '@radix-ui/react-presence': ^1.1.13
-    '@radix-ui/react-slot': ^1.5.3
+    '@radix-ui/react-presence': ^1.1.15
+    '@radix-ui/react-slot': ^1.5.4
     '@react-three/fiber': 9.8.2
     '@tanstack/react-router': 1.171.0
     '@tanstack/react-router-devtools': 1.167.5
     '@tanstack/react-start': 1.170.1
-    '@tanstack/react-virtual': 3.14.33
+    '@tanstack/react-virtual': 3.15.4
     '@unpic/react': 1.0.2
     '@vidstack/react': 1.15.7
-    babel-plugin-react-compiler: 19.1.0-rc.3
-    fumadocs-ui: 16.20.2
-    motion: 15.0.2
-    radix-ui: ^1.8.4
-    react: 19.2.8
-    react-dom: 19.2.8
+    babel-plugin-react-compiler: 1.0.0
+    fumadocs-ui: 17.0.3
+    motion: 15.0.3
+    radix-ui: ^1.9.1
+    react: 19.3.1
+    react-dom: 19.3.1
     react-hook-inview: 4.6.0
     react-remove-scroll: 2.7.2
-    three: 0.187.0
+    three: 0.188.0
   icons:
     '@icons-pack/react-simple-icons': 13.16.0
     '@radix-ui/react-icons': 1.3.2
-    lucide-react: 1.89.0
-    lucide-static: 1.89.0
+    lucide-react: 1.94.0
+    lucide-static: 1.94.0
     media-icons: 1.1.5
     react-icon-cloud: 4.1.7
   lint:
-    # Held at 28.0.0: 28.1.x turns on a large set of new `unicorn` rules that fire across
-    # every package in the workspace (roughly a thousand findings in the four largest
-    # alone). Bump it on its own, with the mechanical cleanup, rather than inside a
-    # dependency refresh.
     '@anolilab/eslint-config': 31.0.3
     '@anolilab/prettier-config': 11.0.0
-    '@eslint-react/eslint-plugin': 5.30.8
-    '@secretlint/secretlint-rule-preset-recommend': 13.1.0
+    '@eslint-react/eslint-plugin': 5.30.9
     '@tanstack/eslint-plugin-router': 1.163.0
-    eslint: 10.16.0
+    eslint: 10.17.0
     eslint-plugin-jsx-a11y: ^6.10.2
     eslint-plugin-react: ^7.37.5
     eslint-plugin-react-compiler: 19.1.0-rc.2
@@ -147,30 +103,30 @@ catalogs:
     eslint-plugin-react-you-might-not-need-an-effect: 1.4.0
     eslint-plugin-testing-library: 7.16.3
     eslint-plugin-validate-jsx-nesting: ^0.1.1
-    eslint-plugin-zod: 5.4.0
-    prettier: 3.10.2
-    secretlint: 14.1.0
+    eslint-plugin-zod: 5.6.2
+    prettier: 3.10.3
+    secretlint: 15.1.0
   node:
     fast-glob: ^3.3.3
-    rimraf: 6.1.4
+    rimraf: 6.1.6
   prod:
-    '@fumadocs/mdx-remote': 1.5.4
+    '@fumadocs/mdx-remote': 1.5.6
     class-variance-authority: 0.7.1
     clsx: 2.1.1
     cmdk: ^1.1.1
     date-fns: ^4.4.0
-    fumadocs-core: 16.20.2
-    fumadocs-mdx: 15.6.6
-    fumadocs-twoslash: 4.0.6
+    fumadocs-core: 17.0.3
+    fumadocs-mdx: 16.1.6
+    fumadocs-twoslash: 4.0.8
     gray-matter: ^4.0.3
     next-themes: ^0.4.6
-    posthog-js: 1.458.4
+    posthog-js: 1.467.3
     tailwind-merge: 3.7.3
   style:
     tailwindcss: 4.3.5
     tailwindcss-animate: 1.0.7
   syntax:
-    shiki: ^4.6.1
+    shiki: ^4.7.0
   test:
     '@testing-library/jest-dom': 8.0.0
     '@testing-library/react': 16.3.3
@@ -182,7 +138,7 @@ catalogs:
     '@types/babel__core': ^7.20.5
     '@types/mdx': ^2.0.14
     '@types/node': 26.6.12
-    '@types/react': 19.3.3
+    '@types/react': 19.3.4
     '@types/react-dom': 19.3.0
     '@types/three': 0.187.0
   utils:
@@ -317,7 +273,7 @@ overrides:
   # 4.0.4-keyed patch — ERR_PNPM_UNUSED_PATCH failed the job every 3 hours. Pinning also
   # collapses the duplicate copies, so no consumer silently ends up on an *unpatched*
   # picomatch. Bumping either one is now a deliberate edit here plus a re-cut patch.
-  picomatch: 4.0.5
+  picomatch: 4.0.7
   tinyglobby: 0.2.17
   # eslint-plugin-sonarjs reads `require("typescript").default.SyntaxKind` at plugin-load time.
   # TypeScript 7 drops that CJS default-export shape, so once the plugin's own loose typescript
@@ -325,170 +281,25 @@ overrides:
   # (reading 'FunctionType')` before a single file is checked. Pin that one edge to the catalog
   # compiler; drop it when sonarjs supports TypeScript 7.
   'eslint-plugin-sonarjs>typescript': 6.0.3
-  # nanoid <3.3.17 (GHSA-2v37-7h3g-55p8, high): a custom alphabet can make the
-  # generator loop indefinitely. The v5 line already resolves to a patched
-  # 5.1.16; only the v3 copies need forcing to the 3.3.17 backport.
-  nanoid@<3.3.17: '>=3.3.17'
-  '@tanstack/start-server-core@<1.167.30': '>=1.167.30'
-  h3@>=2.0.0-0 <2.0.1-rc.15: '>=2.0.1-rc.15'
-  h3@>=2.0.0-beta.0 <=2.0.0-rc.8: '>=2.0.1-rc.9'
-  h3@>=2.0.0-beta.0 <=2.0.1-rc.16: '>=2.0.1-rc.17'
-  h3@>=2.0.0-beta.4 <2.0.1-rc.18: '>=2.0.1-rc.18'
-  preact@>=10.27.0 <10.27.3: '>=10.27.3'
-  webpack@>=5.49.0 <5.104.0: '>=5.104.0'
-  webpack@>=5.49.0 <=5.104.0: '>=5.104.1'
-  '@eslint/plugin-kit@<0.3.4': '>=0.4.0'
-  ajv@>=6.0.0 <6.14.0: '>=6.14.0 <7.0.0'
-  ajv@>=7.0.0-alpha.0 <8.18.0: '>=8.18.0'
-  cookie@<0.7.0: '>=1.0.2'
-  defu@<=6.1.4: '>=6.1.5'
-  diff@<8.0.3: '>=8.0.3'
-  diff@>=6.0.0 <8.0.3: '>=8.0.3'
-  effect@<3.20.0: '>=3.20.0'
-  esbuild@<0.28.1: '>=0.28.1'
-  express@<4.22.0: '>=4.22.0'
-  express@>=5.0.0 <5.2.0: '>=5.2.0'
-  fast-xml-builder@<=1.1.6: ^1.1.7
-  flatted@<3.4.0: '>=3.4.0'
-  flatted@<=3.4.1: '>=3.4.2'
-  glob@>=10.2.0 <10.5.0: '>=10.5.0'
-  glob@>=11.0.0 <11.1.0: '>=11.1.0'
-  h3@<1.15.9: '>=1.15.9'
-  handlebars@>=4.0.0 <4.7.10: '>=4.7.10'
-  happy-dom@<20.0.0: '>=20.0.10'
-  happy-dom@>=15.10.0 <=20.8.7: '>=20.8.8'
-  js-yaml@<3.14.2: '>=3.14.2'
-  js-yaml@>=4.0.0 <4.1.1: '>=4.1.1'
-  jws@=4.0.0: '>=4.0.1'
+  react: 19.3.1
+  react-dom: 19.3.1
+  # Security floors. Each one is still needed: a parent declares a range that stops short
+  # of the patched release. Drop an entry once `pnpm audit` stays clean without it.
   katex@>=0.11.0 <0.18.2: ^0.18.2
-  lodash-es@<=4.17.23: '>=4.18.0'
-  lodash-es@>=4.0.0 <=4.17.23: '>=4.18.0'
-  mdast-util-to-hast@>=13.0.0 <13.2.1: '>=13.2.1'
-  minimatch@<3.1.3: '>=3.1.3 <4'
-  minimatch@<3.1.4: '>=3.1.4 <4'
-  minimatch@>=10.0.0 <10.2.1: '>=10.2.1 <11'
-  minimatch@>=10.0.0 <10.2.3: '>=10.2.3 <11'
-  minimatch@>=5.0.0 <5.1.7: '>=5.1.7 <6'
-  minimatch@>=5.0.0 <5.1.8: '>=5.1.8 <6'
-  minimatch@>=7.0.0 <7.4.7: '>=7.4.7 <8'
-  minimatch@>=7.0.0 <7.4.8: '>=7.4.8 <8'
-  minimatch@>=9.0.0 <9.0.6: '>=9.0.6 <10'
-  minimatch@>=9.0.0 <9.0.7: '>=9.0.7 <10'
-  path-to-regexp@<0.1.13: '>=0.1.13 <0.2.0'
-  path-to-regexp@>=8.0.0 <8.4.0: '>=8.4.0'
-  react: 19.2.6
-  react-dom: 19.2.6
-  rollup@>=4.0.0 <4.59.0: '>=4.59.0'
-  srvx@<0.11.13: '>=0.11.13'
-  tmp@<=0.2.3: '>=0.2.5'
-  tmp@<0.2.6: '>=0.2.6'
-  toml@<4.2.0: '>=4.2.0'
-  vite@<=5.4.19: '>=7.1.11'
-  vite@>=6.0.0 <=6.4.1: '>=6.4.2'
-  vite@>=7.0.0 <=7.3.1: '>=7.3.2'
-  vite@>=7.1.0 <=7.1.4: '>=7.1.11'
-  ws@>=8.0.0 <8.20.1: ^8.20.1
-  yaml@>=1.0.0 <1.10.3: '>=1.10.3'
-  yaml@>=2.0.0 <2.8.3: '>=2.8.3'
-  yauzl@<3.2.1: '>=3.2.1'
-  '@babel/core@<=7.29.0': ^7.29.1
-  '@opentelemetry/core@<2.8.0': ^2.8.0
-  js-yaml@<=4.1.1: ^4.1.2
-  launch-editor@<=2.14.0: ^2.14.1
-  tmp@>=0.2.6 <0.2.7: ^0.2.7
-  # These parents declare an undici range below the 8.x floor, and pnpm matches an
-  # override against the declared spec, not the resolved version, so the major-line
-  # `undici@8` key below does not move their edge. Pin it per parent instead.
-  '@actions/http-client>undici': ^8.12.2
-  '@vercel/blob>undici': ^8.12.2
-  vite@>=7.0.0 <=7.3.4: ^7.3.5
-  vite@>=8.0.0 <=8.0.15: ^8.0.16
-  ws@>=7.0.0 <7.5.11: ^7.5.11
-  ws@>=8.0.0 <8.21.0: ^8.21.0
-  # Audit-gate floors (pnpm audit --audit-level=moderate). Major-line keys so a
-  # patched floor is forced across every resolved copy in that major (bounded
-  # ranges don't re-catch a spec an earlier override already rewrote), capped to
-  # the same major so consumers aren't pushed onto a new major line. The tar fix
-  # clears a critical (node-tar parse DoS); the @vitest/browser critical is
-  # handled by the catalog bump to 4.1.11 above.
-  '@hono/node-server@2': '>=2.1.6 <3'
-  body-parser@2: '>=2.4.0 <3'
-  brace-expansion@5: '>=5.0.12 <6'
-  dompurify@3: '>=3.4.16 <4'
-  fast-uri@3: '>=3.1.9 <4'
-  fast-uri@4: '>=4.2.3 <5'
-  fast-xml-parser@5: '>=5.12.1 <6'
-  find-my-way@9: '>=9.6.1 <10'
-  hono@4: '>=4.13.16 <5'
-  ip-address@10: '>=10.7.4 <11'
-  js-yaml@3: '>=3.15.1 <4'
-  js-yaml@4: '>=4.3.1 <5'
-  next@16: '>=16.4.5 <17'
-  postcss@8: '>=8.5.18 <9'
-  sharp@0.34: '>=0.35.0 <0.36'
-  shell-quote@1: '>=1.11.0 <2'
-  svgo@4: '>=4.0.2 <5'
-  tar@7: '>=8.0.2 <9'
-  undici@7: '>=7.30.1 <8'
-  undici@8: '>=8.12.2 <9'
-  # Nested-path pins for edges the major-line keys above can't re-catch (an
-  # ancestor already rewrote the spec, so pnpm keeps the stale resolved copy).
-  '@hono/node-server>hono': '>=4.13.16 <5'
-  '@modelcontextprotocol/sdk>@hono/node-server': '>=2.1.6 <3'
-  minimatch>brace-expansion: '>=5.0.12 <6'
-  'minimizer-webpack-plugin>postcss': '>=8.5.18 <9'
-  # Advisories published after the previous audit sweep; same major-line floor
-  # convention as the block above.
-  '@humanfs/node@0': '>=0.16.8 <1'
-  '@tiptap/core@3': '>=3.30.4 <4'
-  browserslist@4: '>=4.28.7 <5'
-  fastify@5: '>=5.12.6 <6'
-  qs@6: '>=6.16.1 <7'
-  '@vitest/mocker@4': '>=4.1.11 <5'
-  sharp@0.35: '>=0.35.4 <0.36'
-  smol-toml@1: '>=1.8.1 <2'
-  vitest@4: '>=4.1.11 <5'
-  '@modelcontextprotocol/sdk@1': '>=1.31.0 <2'
-  # postcss-selector-parser: the flat-selector CPU-exhaustion fix
-  # (GHSA-rj75-hqrm-r3gf, moderate) exists only in 7.1.6 — no patched 6.x — and
-  # @tailwindcss/typography 0.5.20 (still the latest) pins 6.0.10 exactly, so
-  # the floor crosses the major and the nested-path pin re-catches the exact
-  # edge. Only reached through @tailwindcss/typography in dev-only docs CSS
-  # (ono, vite-overlay, vis); the selectors it parses are authored in this
-  # repo, never untrusted input. v7's sole breaking change is safe insertions
-  # during iteration; typography uses only astSync/selector()/remove/prepend/
-  # toString (its src/utils.js), all unchanged since 6.x.
-  postcss-selector-parser@6: '>=7.1.6 <8'
-  proxy-addr@2: '>=2.0.8 <3'
-  # seroval: solid-js 1.9.14/1.9.15 declare `~1.5.4`, and solid-js 1.9.16 —
-  # the release that moves to the patched `~1.6.8` pair — is younger than the
-  # 1440-minute minimumReleaseAge gate, so floor the seroval line instead.
-  # seroval-plugins accepts it as a peer (`^1.0`), and solid's own latest pairs
-  # the same 1.6.8; the edge is reached only through dev-time solid/ssr builds
-  # (apps/web).
-  seroval@1: '>=1.6.3 <2'
-  source-map-js@1: '>=1.2.2 <2'
-  cross-spawn@7: ">=7.1.1 <8"
-  terser@5: ">=5.51.3 <6"
-  zod@4: ">=4.6.6 <5"
-  # No patched release exists on these lines, so the floors cross into the next
-  # major. Each is reached only through build or lint tooling, or through
-  # uploadthing for @effect/platform.
-  glob@13: '>=14.0.6 <15'
-  minimatch@10: '>=11.0.8 <12'
-  'eslint-plugin-import-x>minimatch': '>=11.0.8 <12'
+  semver@7: '>=7.8.6 <8'
+  # No patched release exists on these lines, so the floors cross into the next major.
+  # All are reached only through build or lint tooling.
   # import-x before 4.19 imports `makeRe`, which minimatch 11 removed.
   eslint-plugin-import-x@4: '>=4.19.1 <5'
-  css-what@7: '>=8.1.0 <9'
+  glob@13: '>=14.0.6 <15'
+  minimatch@10: '>=11.0.8 <12'
+  tar@7: '>=8.0.2 <9'
   zod@3: '>=4.6.6 <5'
-  '@effect/platform@0.90': '>=0.97.1 <0.98'
-  # @effect/platform 0.97 needs effect ^3.22.2 as a peer.
-  effect@3: '>=3.22.2 <4'
 patchedDependencies:
   # Keep these keys in lockstep with the picomatch/tinyglobby pins in `overrides` above.
   # pnpm applies patches strictly (no fuzz), so the key must name the exact version the
   # patch was cut against — and any version bump means re-cutting the patch.
-  picomatch@4.0.5: patches/picomatch@4.0.5.patch
+  picomatch@4.0.7: patches/picomatch@4.0.7.patch
   tinyglobby@0.2.17: patches/tinyglobby@0.2.17.patch
 
 preferWorkspacePackages: true

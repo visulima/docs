@@ -1,16 +1,5 @@
 import { remarkImage } from "fumadocs-core/mdx-plugins";
-import { defineConfig, defineDocs } from "fumadocs-mdx/config";
-import lastModified from "fumadocs-mdx/plugins/last-modified";
-
-export const docs = defineDocs({
-    dir: "src/content/docs",
-    docs: {
-        async: true,
-        postprocess: {
-            includeProcessedMarkdown: true,
-        },
-    },
-});
+import { defineConfig } from "fumadocs-mdx/config";
 
 export default defineConfig({
     // No `rehypeCodeOptions`: passing `langAlias` makes fumadocs build a private Shiki
@@ -21,5 +10,4 @@ export default defineConfig({
     mdxOptions: {
         remarkPlugins: [remarkImage],
     },
-    plugins: [lastModified()],
 });

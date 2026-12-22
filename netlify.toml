@@ -8,7 +8,7 @@
   publish = "dist/client"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "24.24.0"
   # Disable Netlify's heuristic "likely secret" smart detection. The monorepo
   # ships @visulima/secret-scanner, whose detection ruleset, test fixtures, and
   # suppression docs deliberately contain example credentials (ghp_…, AIza…).

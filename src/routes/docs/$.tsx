@@ -2,18 +2,15 @@ import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 // eslint-disable-next-line import/no-namespace -- fumadocs documents PageTree as a namespace of types (PageTree.Root, PageTree.Node)
 import type * as PageTree from "fumadocs-core/page-tree";
-import type { TOCItemType } from "fumadocs-core/toc";
-import type { ClientLoader } from "fumadocs-mdx/runtime/browser";
-import browserCollections from "fumadocs-mdx:collections/browser";
 import { DocsLayout } from "fumadocs-ui/layouts/notebook";
+import { DocsBody, DocsDescription, DocsPage, DocsTitle, EditOnGitHub } from "fumadocs-ui/layouts/notebook/page";
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/page";
-import type { MDXComponents } from "mdx/types";
-import type { FC, ReactElement } from "react";
-import { useMemo } from "react";
+import type { ReactElement } from "react";
+import { use, useMemo } from "react";
 
 import JsonLd from "@/components/seo/json-ld";
 import { source } from "@/lib/docs-source";
+import { documentationCollection } from "@/lib/documentation-collection";
 import { createSeoHead } from "@/lib/seo";
 
 import SupportSection from "../../pages/home/sections/support";
@@ -28,13 +25,6 @@ type ServerLoaderResult = {
 } | null;
 
 type LoaderData = NonNullable<ServerLoaderResult> & { slugs: string };
-
-interface ClientDocumentProps {
-    default: FC<{ components?: MDXComponents }>;
-    frontmatter: { description?: string; title?: string };
-    lastModified?: string;
-    toc: TOCItemType[];
-}
 
 const transformPageTree = (root: PageTree.Root): PageTree.Root => {
     const mapNode = <T extends PageTree.Node>(item: T): T => {
@@ -96,55 +86,72 @@ const serverLoader = createServerFn({
         };
     });
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access -- generated `.source/browser.ts` is @ts-nocheck, so the collection resolves to any
-const clientLoader: ClientLoader<ClientDocumentProps, Record<string, never>> = browserCollections.docs.createClientLoader({
-    component({ toc, frontmatter, lastModified, default: MDX }: ClientDocumentProps): ReactElement {
-        return (
-            <DocsPage
-                breadcrumb={{ includePage: true, includeRoot: true }}
-                editOnGithub={{
-                    owner: "visulima",
-                    repo: "docs",
-                    sha: "main",
-                    path: `src/content/docs`,
-                }}
-                footer={{
-                    enabled: false,
-                }}
-                full
-                tableOfContent={{
-                    enabled: true,
-                    style: "clerk",
-                }}
-                toc={toc}
-            >
-                <DocsTitle>{frontmatter.title}</DocsTitle>
-                <DocsDescription>{frontmatter.description}</DocsDescription>
-                {lastModified ? (
-                    <p className="text-muted-foreground -mt-2 mb-6 text-sm">
-                        Last updated:{" "}
-                        <time dateTime={lastModified}>
-                            {new Date(lastModified).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}
-                        </time>
-                    </p>
-                ) : null}
-                <DocsBody>
-                    <MDX
-                        components={{
-                            ...defaultMdxComponents,
-                        }}
-                    />
-                </DocsBody>
-            </DocsPage>
-        );
-    },
-});
+const pages = documentationCollection.client();
+
+const getClientPage = (path: string) => {
+    const page = pages.getPage(path);
+
+    if (!page) {
+        throw new Error(`Missing docs content for "${path}"`);
+    }
+
+    return page;
+};
+
+const Content = ({
+    description,
+    lastModified,
+    path,
+    title,
+}: {
+    description: string;
+    lastModified: string | null;
+    path: string;
+    title: string;
+}): ReactElement => {
+    const { body: MDX, toc } = use(getClientPage(path).load());
+
+    return (
+        <DocsPage
+            breadcrumb={{ includePage: true, includeRoot: true }}
+            footer={{
+                enabled: false,
+            }}
+            full
+            tableOfContent={{
+                enabled: true,
+                style: "clerk",
+            }}
+            toc={toc}
+        >
+            <DocsTitle>{title}</DocsTitle>
+            <DocsDescription>{description || undefined}</DocsDescription>
+            {lastModified ? (
+                <p className="text-muted-foreground -mt-2 mb-6 text-sm">
+                    Last updated:{" "}
+                    <time dateTime={lastModified}>
+                        {new Date(lastModified).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}
+                    </time>
+                </p>
+            ) : null}
+            <DocsBody>
+                <MDX
+                    components={{
+                        ...defaultMdxComponents,
+                    }}
+                />
+            </DocsBody>
+            <div className="flex flex-row flex-wrap items-center justify-between gap-4">
+                <EditOnGitHub href="https://github.com/visulima/docs/blob/main/src/content/docs" />
+            </div>
+        </DocsPage>
+    );
+};
 
 const routeApi = getRouteApi("/docs/$");
 
 const Page = (): ReactElement => {
     const data = routeApi.useLoaderData();
-    const Content = clientLoader.getComponent(data.path);
     const tree = useMemo(() => transformPageTree(data.tree), [data.tree]);
 
     const articleJsonLd = useMemo(() => {
@@ -199,7 +206,7 @@ const Page = (): ReactElement => {
                 }}
                 tree={tree}
             >
-                <Content />
+                <Content description={data.description} lastModified={data.lastModified} path={data.path} title={data.title} />
             </DocsLayout>
             <div className="relative">
                 <div className="absolute inset-x-0 z-10 mt-[calc(-3/16*1rem)] flex items-end rotate-180 top-0" data-nav-theme="light">
@@ -237,7 +244,7 @@ export const Route = createFileRoute("/docs/$")({
             throw notFound();
         }
 
-        await clientLoader.preload(data.path);
+        await getClientPage(data.path).preload();
 
         return { ...data, slugs: slugs.join("/") };
     },
