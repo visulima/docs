@@ -5,8 +5,8 @@ import { createCompiler } from "@fumadocs/mdx-remote";
 import { executeMdxSync } from "@fumadocs/mdx-remote/client";
 import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { DocsBody } from "fumadocs-ui/layouts/docs/page";
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { DocsBody } from "fumadocs-ui/page";
 import type { ReactElement } from "react";
 
 import Section from "@/components/sections/section";

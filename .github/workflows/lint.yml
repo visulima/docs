@@ -22,19 +22,19 @@ jobs:
         timeout-minutes: 15
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0" # v7.0.0
+              uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
               with:
                   persist-credentials: false
 
             - name: "Setup resources and environment"
-              uses: "anolilab/workflows/step/node@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
-                  node-version: "24.22.1"
+                  node-version: "24.24.0"
                   install-node-gyp: "true"
                   cache-prefix: "lint"
                   skip-playwright: "true"
@@ -42,13 +42,11 @@ jobs:
                   run-signatures-audit: false
                   run-npm-audit: false
 
-            # Type-aware linting and tsc import the fumadocs collections (.source) and
-            # src/data/stats.json, which are generated and gitignored. Lint only needs the
-            # stats file's shape, so it is written empty instead of fetched from npm and GitHub.
-            - name: "Generate the content collections and stats"
-              run: |
-                  pnpm exec fumadocs-mdx
-                  node scripts/fetch-stats.js --offline
+            # Type-aware linting and tsc import src/data/stats.json, which is generated and
+            # gitignored. Lint only needs its shape, so it is written empty instead of fetched
+            # from npm and GitHub.
+            - name: "Generate the stats"
+              run: "node scripts/fetch-stats.js --offline"
 
             - name: "Prettier"
               run: "pnpm run lint:prettier"

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DocsBody } from "fumadocs-ui/page";
+import { DocsBody } from "fumadocs-ui/layouts/docs/page";
 
 import Section from "@/components/sections/section";
 import SectionSeparator from "@/components/sections/section-separator";

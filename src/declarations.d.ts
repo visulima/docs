@@ -15,4 +15,3 @@ declare module "@icons-pack/react-simple-icons/icons/SiTypescript.mjs";
 declare module "@icons-pack/react-simple-icons/icons/SiVercel.mjs";
 declare module "@icons-pack/react-simple-icons/icons/SiVite.mjs";
 declare module "@icons-pack/react-simple-icons/icons/SiX.mjs";
-declare module "fumadocs-mdx:collections/browser";
