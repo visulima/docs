@@ -291,7 +291,7 @@ overrides:
   # All are reached only through build or lint tooling.
   # import-x before 4.19 imports `makeRe`, which minimatch 11 removed.
   eslint-plugin-import-x@4: '>=4.19.1 <5'
-  glob@13: '>=14.0.6 <15'
+  glob@13: '>=14.0.6 <16'
   minimatch@10: '>=11.0.8 <12'
   tar@7: '>=8.0.2 <9'
   zod@3: '>=4.6.6 <5'
