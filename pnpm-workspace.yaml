@@ -63,8 +63,8 @@ catalogs:
     happy-dom: 21.0.4
   frontend:
     '@fuma-comment/react': 1.6.0
-    '@radix-ui/react-presence': ^1.1.15
-    '@radix-ui/react-slot': ^1.5.4
+    '@radix-ui/react-presence': ^1.1.17
+    '@radix-ui/react-slot': ^1.5.6
     '@react-three/fiber': 9.8.2
     '@tanstack/react-router': 1.171.0
     '@tanstack/react-router-devtools': 1.167.5
@@ -75,7 +75,7 @@ catalogs:
     babel-plugin-react-compiler: 1.0.0
     fumadocs-ui: 17.0.7
     motion: 15.0.3
-    radix-ui: ^1.9.1
+    radix-ui: ^1.10.1
     react: 19.3.1
     react-dom: 19.3.1
     react-hook-inview: 4.6.0
