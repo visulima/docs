@@ -126,7 +126,7 @@ catalogs:
     tailwindcss: 4.3.5
     tailwindcss-animate: 1.0.7
   syntax:
-    shiki: ^4.8.2
+    shiki: ^4.8.3
   test:
     '@testing-library/jest-dom': 8.0.0
     '@testing-library/react': 16.3.3
