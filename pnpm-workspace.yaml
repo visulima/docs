@@ -285,7 +285,7 @@ overrides:
   react-dom: 19.3.1
   # Security floors. Each one is still needed: a parent declares a range that stops short
   # of the patched release. Drop an entry once `pnpm audit` stays clean without it.
-  katex@>=0.11.0 <0.18.2: ^0.18.2
+  katex@>=0.11.0 <0.18.2: ^0.19.4
   semver@7: '>=7.8.6 <8'
   # No patched release exists on these lines, so the floors cross into the next major.
   # All are reached only through build or lint tooling.
